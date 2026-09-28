@@ -4,10 +4,6 @@
 > 
 > → If you're done trimming, the next step is to [map reads to a genome (if you have a genome reference)](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Map%20and%20Count%20Reads.md), or to **proceed with *de novo* assembly** by [deciding which steps to include](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/Transcriptome%20Assembly%20Workflow%20Overview.md). If you already know you want to proceed with the [Rare Transcript Rescue Assembly](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/00%20Rescue%20Assembly.md), proceed directly to [that section](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/00%20Rescue%20Assembly.md). 
 
-Sections:
-- [Use the Pipeline Scripts](#pipeline-scripts) OR [Run TrimGalore! & FastQC Yourself](#run-trimgalore-yourself)
-- [Evaluate your QC Results](#evaluating-your-qc-results)
----
 
 ## Pipeline Scripts
 `TrimGalore!` is a wrapper around `cutadapt` and will automatically detect your adapters and trim them. It does a great job on default settings in most cases. This script takes an input directory of fastq files, automatically detects forward and reverse file pairs, and trims all the files on default settings in paired mode. 
