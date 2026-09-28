@@ -7,7 +7,7 @@
 * [[02 Trim Adapters & QC]]
 * [[03a Remove Contamination]]
 * [[03b Remove rRNA]]
-* [[03c Pre-Normalize Reads]]
+* [[03c Normalize Reads]]
 * [[04 Trinity]]
 * [[04 EvidentialGene]]
 * [[05 Annotation]]
