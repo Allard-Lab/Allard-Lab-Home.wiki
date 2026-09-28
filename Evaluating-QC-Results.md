@@ -1,6 +1,6 @@
-### Interpreting Your MultiQC Results
+## Interpreting Your MultiQC Results
 
-#### ✅ **IMPORTANT**
+### ✅ **IMPORTANT**
 
 - **Per base/sequence quality scores** - Want consistent, high quality (≥Q30)
 - **Adapter content** - Should be minimal (especially if pre-trimmed)
@@ -8,7 +8,7 @@
 - **Mapping rates** - % of reads aligning to reference genome
 - **Overrepresented sequences** - _This is where your chloroplast transcripts may appear_ (see below)
 
-#### ❌ **Not Relevant for RNA-seq**
+### ❌ **Not Relevant for RNA-seq**
 
 - **Sequence duplication levels** - High duplication is normal and expected in RNA-seq:
     - Highly expressed genes naturally have many identical reads
@@ -16,12 +16,12 @@
     - This is biological, not technical artifact
 - **N content** - Rarely an issue with modern sequencers
 
-#### Common False Flags in `MultiQC`
+### Common False Flags in `MultiQC`
 - Sequence Length Distribution
 - GC Content
 - Overrepresented Sequences
 
-#### Sequence Length Distribution
+### Sequence Length Distribution
 Will be falsely flagged by MultiQC, especially in mixed data (here I have a starve time course in *Elysia* + *Bryopsis*)
 ![](images/fastqc_sequence_length_distribution_plot.png)
 
@@ -31,7 +31,7 @@ Your data is fine if:
 - ✅ Minimal short reads (no degradation signal)
 - ✅ Expected length for typical RNA-seq
 
-#### GC Content
+### GC Content
 Same story, I have mixed slug and algae samples here and I see two distinct patterns in my GC content data. I double-checked that one pattern is consistently slug and one pattern is consistently algae. 
 - All the samples peaking around 30% are slug
 - All the other samples are algae
@@ -39,7 +39,7 @@ Same story, I have mixed slug and algae samples here and I see two distinct patt
 
 ![](images/fastqc_per_sequence_gc_content_plot.png)
 
-#### Overrepresented Sequences
+### Overrepresented Sequences
 When we design RNA-seq experiments, even using bulk approaches, we are often trying to target a specific cell population. This means the overrepresentation is actually *the goal*. Take a look at my plot:
 ![](images/fastqc_overrepresented_sequences_plot.png)
 
