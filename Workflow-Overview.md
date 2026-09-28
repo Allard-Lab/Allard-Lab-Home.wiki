@@ -4,7 +4,7 @@ Depending on your sequencing and library prep approach, you may want to include 
 1. If your library used **polyA selection** and your sequencing depth is **standard** (30-100 million reads **total** across **all replicates**), then you can simply dump your trimmed (and optionally cleaned) reads into Trinity and create your assembly using a [[Trinity-Only approach | 04 Trinity]].
     - *Tip:* if you want an easy way to count reads, [add a helper function to your o2 account](https://github.com/Allard-Lab/utils/blob/main/O2_helper_functions.md). 
 2. If you tried a Trinity-only assembly and you have too many transcripts (>3x your genome size), then you may want to consider using the [EvidentialGene](http://arthropods.eugenes.org/EvidentialGene/) workflow to reduce redundancy.
-3. If you used an **rRNA depletion** library prep, such as the [Zymo-Seq RiboFree Total RNA Library Kit](https://www.zymoresearch.com/products/zymo-seq-ribofree-total-rna-library-kit?srsltid=AfmBOoqZHq-kJxrHBjePcmQcXmS-ad5uzYjRvtt0Wi3cpjcEDxnw1fGT), then you should strongly consider [evaluating the rRNA content](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Remove%20rRNA.md) of your reads and removing any remaining rRNA before assembly. 
+3. If you used an **rRNA depletion** library prep, such as the [Zymo-Seq RiboFree Total RNA Library Kit](https://www.zymoresearch.com/products/zymo-seq-ribofree-total-rna-library-kit?srsltid=AfmBOoqZHq-kJxrHBjePcmQcXmS-ad5uzYjRvtt0Wi3cpjcEDxnw1fGT), then you should strongly consider [[evaluating the rRNA content | 03b Remove rRNA]] of your reads and removing any remaining rRNA before assembly. 
 4. Regardless of your library preparation method, if you have **high sequencing depth**, you might consider using [pre-normalization](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Pre-Normalization.md) to reduce read depth prior to assembly.
 5. If you have **high sequencing depth**, but you are worried about losing rare trancripts with standard methods of addressing that challenge, consider using the [Rescue Assembly Pipeline](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Rescue%20Assembly.md).
 
@@ -25,7 +25,7 @@ Depending on your sequencing and library prep approach, you may want to include 
 ### Pure Trinity Assembly
 Using [Trinity](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/trinity_only.md) to assemble your de novo transcriptome will be the simplest approach and will work very well in most straight-forward cases. If you have 30-100 million reads across all your samples, try this approach first. If your resulting assembly has 1.5-2.5x the number of transcripts compared to the number of genes your organism has, then you're golden. For reference, most Eukaryotes do not have more than 30,000 genes.
 1. [[Trim adapters and QC | 02 Trim Adapters & QC]]
-2. Perform any optional steps, like [[cleaning | 03a Remove Contamination]], [[rRNA removal | Remove rRNA]], and/or [[prenormalization | 03c Normalize Reads]]
+2. Perform any optional steps, like [[cleaning | 03a Remove Contamination]], [[rRNA removal | 03b Remove rRNA]], and/or [[prenormalization | 03c Normalize Reads]]
 3. Run [[Trinity | 04 Trinity]]
 
 ### EvidentialGene
