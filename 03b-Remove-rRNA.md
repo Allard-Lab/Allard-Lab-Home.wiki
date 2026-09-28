@@ -1,7 +1,7 @@
 # Detecting and Removing rRNA from Sequencing Reads
 > [[← | 02 Trim Adapters & QC]] Make sure you have already trimmed the adapters off your reads. If you have not, [[go back a step | | 02 Trim Adapters & QC]].
 > 
-> [[→ | 04c Normalize Reads]] If you have already removed rRNA from your reads, you can proceed to the [[next step | | 04c Normalize Reads]]. 
+> [[→ | 03c Normalize Reads]] If you have already removed rRNA from your reads, you can proceed to the [[next step | | 03c Normalize Reads]]. 
 
 ## Install SortMeRNA
 ```bash
