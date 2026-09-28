@@ -6,7 +6,7 @@ Depending on your sequencing and library prep approach, you may want to include 
 2. If you tried a Trinity-only assembly and you have too many transcripts (>3x your genome size), then you may want to consider using the [EvidentialGene](http://arthropods.eugenes.org/EvidentialGene/) workflow to reduce redundancy.
 3. If you used an **rRNA depletion** library prep, such as the [Zymo-Seq RiboFree Total RNA Library Kit](https://www.zymoresearch.com/products/zymo-seq-ribofree-total-rna-library-kit?srsltid=AfmBOoqZHq-kJxrHBjePcmQcXmS-ad5uzYjRvtt0Wi3cpjcEDxnw1fGT), then you should strongly consider [[evaluating the rRNA content | 03b Remove rRNA]] of your reads and removing any remaining rRNA before assembly. 
 4. Regardless of your library preparation method, if you have **high sequencing depth**, you might consider using [[pre-normalization | 03c Normalize Reads]] to reduce read depth prior to assembly.
-5. If you have **high sequencing depth**, but you are worried about losing rare trancripts with standard methods of addressing that challenge, consider using the [[Rescue Assembly Pipeline | 04 (Rescue) Assembly]].
+5. If you have **high sequencing depth**, but you are worried about losing rare trancripts with standard methods of addressing that challenge, consider using the [[Rescue Assembly Pipeline | 04b (Rescue) Assembly]].
 
 ## Optional steps: 
 - ][Identify and remove contamination | 03a Remove Contamination] from your reads.
@@ -37,12 +37,12 @@ Using [Trinity](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/tri
    2. Running EvidentialGene
 
 ### Custom "Rescue" Assembly 
-The [[Rescue Assembly Pipeline | 04 (Rescue) Assembly]] was designed to address the challenges of **high sequencing depth**, while also **preserving rare transcripts**. It is especially effective for oragnisms that seem to have **high heterozygosity** and **highly redundant genomes**, like sea slugs.
+The [[Rescue Assembly Pipeline | 04b (Rescue) Assembly]] was designed to address the challenges of **high sequencing depth**, while also **preserving rare transcripts**. It is especially effective for oragnisms that seem to have **high heterozygosity** and **highly redundant genomes**, like sea slugs.
 1. [[Trim adapters and QC | 02 Trim Adapters & QC]]
 2. Perform any optional [[cleaning | 03a Remove Contamination]] step, if desired
 3. Perform [[rRNA removal | 03b Remove rRNA]] (*highly* suggested)
 4. This workflow requires [[prenormalization | 03c Normalize Reads]] at multiple settings with both programs.
-5. Follow the [EvidentialGene Workflow](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20EvidentialGene.md) for each pre-normalization set, which includes:
+5. Follow the [[EvidentialGene Workflow | 04a (Rescue) EvidentialGene]] for each pre-normalization set, which includes:
    1. Running your chosen assemblers in parallel (this pipeline runs rnaSPAdes, RNABloom, and Trinity by default)
    2. Running EvidentialGene
-6. Run the [final rescue assembly script](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Rescue%20Assembly.md) on multiple EvidentialGene assemblies to generate the final transcriptome
+6. Run the [[final rescue assembly script | 04b (Rescue) Assembly]] on multiple EvidentialGene assemblies to generate the final transcriptome
