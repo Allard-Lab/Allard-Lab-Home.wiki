@@ -5,6 +5,8 @@
 * [[00 Install conda]]
 * [[01 Transcriptomics Setup]]
 * [[02 Trim Adapters & QC]]
+    * [[Evaluating QC Results]]
+    * [[02 basic scripts]]
 * [[03a Remove Contamination]]
 * [[03b Remove rRNA]]
 * [[03c Normalize Reads]]
