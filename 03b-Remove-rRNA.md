@@ -1,7 +1,7 @@
 # Detecting and Removing rRNA from Sequencing Reads
-> [←](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/02%20Trim%20Adapters%20and%20QC.md) Make sure you have already trimmed the adapters off your reads. If you have not, [go back a step](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/02%20Trim%20Adapters%20and%20QC.md).
+> [[← | 02 Trim Adapters & QC]] Make sure you have already trimmed the adapters off your reads. If you have not, [[go back a step | | 02 Trim Adapters & QC]].
 > 
-> [→](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/03%20Pre-Normalization%20for%20the%20Rescue%20Assembly.md) If you have already removed rRNA from your reads, you can proceed to the [next step](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/03%20Pre-Normalization%20for%20the%20Rescue%20Assembly.md). 
+> [[→ | 04c Normalize Reads]]) If you have already removed rRNA from your reads, you can proceed to the [[next step | | 04c Normalize Reads]]. 
 
 ## Install SortMeRNA
 ```bash
