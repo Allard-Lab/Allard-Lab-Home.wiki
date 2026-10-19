@@ -1,13 +1,10 @@
 This guide shows how to (1) set up a short `ssh o2` command and (2) log in without typing your password each time.
 
-Instructions for [Windows](#Connecting-to-O2-with-SSH-(Windows)) or [Mac](# ). 
-
-## Connecting to O2 with SSH (Windows)
-
-This guide shows how to (1) set up a short `ssh o2` command and (2) log in without typing your password each time.
-
 > **Note:** Replace `YOUR_O2_USERNAME` (e.g. `abc1234`) with your own O2 username everywhere it appears.
 
+Instructions for [Windows](#windows-setup) or [Mac](#mac-setup). 
+
+## Windows Setup
 ### Before you start
 
 Use **PowerShell** for all local commands (search "PowerShell" in the Start menu). Windows 10/11 includes the OpenSSH client. To check, run:
@@ -142,13 +139,9 @@ If you get in without a password prompt (aside from 2FA, if off campus), you're 
 
 ---
 
-## Connecting to O2 with SSH (Mac)
+---
 
-This guide shows how to (1) set up a short `ssh o2` command and (2) log in without typing your password each time.
-
-> **Note:** Replace `YOUR_O2_USERNAME` (e.g. `abc1234`) with your own O2 username everywhere it appears.
-
-
+## Mac Setup
 ### 1. Shortcut command to connect to O2
 
 On your **local machine**:
@@ -172,8 +165,6 @@ You can now connect by running:
 ```bash
 ssh o2
 ```
-
----
 
 ### 2. Log in without a password
 
@@ -217,7 +208,6 @@ ssh o2
 
 If you get in without a password prompt (aside from 2FA, if off campus), you're done.
 
----
 
 ### Alternative approach (if Step 3 didn't work)
 
@@ -251,8 +241,6 @@ If you get in without a password prompt (aside from 2FA, if off campus), you're 
     ```
 
 6. Test again with `ssh o2`.
-
----
 
 ### Troubleshooting
 
