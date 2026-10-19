@@ -1,16 +1,16 @@
 # Rare Transcript Rescue Transcriptome Assembly Pipeline
-The "Rescue Assembly" pipeline was designed to address the challenges of **high sequencing depth**, while also **preserving rare transcripts**. It is especially effective for oragnisms that seem to have **high heterozygosity** and **highly redundant genomes**, like sea slugs.
+The "Rescue Assembly" pipeline was designed to address the challenges of **high sequencing depth**, while also **preserving rare transcripts**. It is especially effective for organisms that seem to have **high heterozygosity** and **highly redundant genomes**, like sea slugs.
 
 ## Workflow Overview
 This workflow involves the following steps:
 1. [[Trim adapters and QC|02 Trim Adapters & QC]]
 2. Perform optional [[cleaning|03a Remove Contamination]] step, if desired
 3. Perform [[rRNA removal|03b Remove rRNA]] (*highly* suggested)
-4. This workflow requires [prenormalization](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/03%20Pre-Normalization%20for%20the%20Rescue%20Assembly.md) at multiple coverage settings with both programs.
-5. Follow the [EvidentialGene Workflow](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/04%20EvidentialGene%20for%20Rescue%20Assembly.md) for each pre-normalization set, which includes:
+4. This workflow requires {[prenormalization|03c Normalize Reads]] at multiple coverage settings with both programs.
+5. Follow the [[EvidentialGene Workflow|04a (Rescue) EvidentialGene]] for each pre-normalization set, which includes:
    1. Running your chosen assemblers in parallel (this pipeline runs rnaSPAdes, RNABloom, and Trinity by default)
    2. Running EvidentialGene
-6. Run the [final rescue assembly script](#Final-Rescue-Assembly-Script) on multiple EvidentialGene assemblies to generate the final transcriptome
+6. Run the [[final rescue assembly script|04b (Rescue) Assembly]] on multiple EvidentialGene assemblies to generate the final transcriptome
 
 ## Final Rescue Assembly Script
 This is the final step of the rescue assembly. This script is designed to recieve multiple inputs from BBNorm and Trinity pre-normalization at different depths. The idea is that you start with a transcriptome generated from low-depth normalization (ideally performed by BBNorm) and then you check those transcripts against a transcriptome generated from Trinity and/or with higher depth and only replace or add high confidence transcripts.  
