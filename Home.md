@@ -11,7 +11,7 @@ We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we t
 ### Useful Links
 * GitHub: https://github.com/Allard-Lab
 * Dropbox: https://www.dropbox.com/home/Allard%20Lab
-* Slack: allardlab.slack.com
+* Slack: https://allardlab.slack.com
 * Labsuit: https://www.app.labsuit.com/
 
 ## Bioinformatics
