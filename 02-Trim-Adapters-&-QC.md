@@ -1,5 +1,3 @@
-# Trim Adapters and QC Raw Reads
-
 > [[←|01 Transcriptomics Setup]] If you don't yet have the `transcriptomes` conda env you may need to [[go back a step|01 Transcriptomics Setup]].
 > 
 > → If you're done trimming, the next step is to [map reads to a genome (if you have a genome reference)](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Map%20and%20Count%20Reads.md), or to **proceed with *de novo* assembly** by [deciding which steps to include](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/Transcriptome%20Assembly%20Workflow%20Overview.md). If you already know you want to proceed with the [[Rare Transcript Rescue Assembly|04b (Rescue) Assembly]], proceed directly to [[that section|04b (Rescue) Assembly]]. 
