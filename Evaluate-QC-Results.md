@@ -43,6 +43,7 @@ Same story, I have mixed slug and algae samples here and I see two distinct patt
 When we design RNA-seq experiments, even using bulk approaches, we are often trying to target a specific cell population. This means the overrepresentation is actually *the goal*. Take a look at my plot:
 
 ![](images/fastqc_overrepresented_sequences_plot.png)
+[[/assets/pretrim_dup.png]]
 
 ![](https://github.com/Allard-Lab/Transcriptomics-Docs/blob/d3f21241f5c81de38fbffd03eb160c56d5b9993b/images/fastqc_overrepresented_sequences_plot.png)
 
