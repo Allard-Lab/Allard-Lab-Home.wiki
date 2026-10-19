@@ -27,5 +27,6 @@
 
 ## Using the Cluster
 * [[Introduction to O2]]
+* [[Install conda on O2]]
 * [[Automated O2 Login]]
 * [[O2 Helper Functions]]
