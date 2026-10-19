@@ -3,9 +3,9 @@ The "Rescue Assembly" pipeline was designed to address the challenges of **high 
 
 ## Workflow Overview
 This workflow involves the following steps:
-1. [Trim adapters and QC](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/02%20Trim%20Adapters%20and%20QC.md)
-2. Perform optional [cleaning](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/03a%20Remove%20Contamination.md) step, if desired
-3. Perform [rRNA removal](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/03b%20Remove%20rRNA.md) (*highly* suggested)
+1. [[Trim adapters and QC|02 Trim Adapters & QC]]
+2. Perform optional [[cleaning|03a Remove Contamination]] step, if desired
+3. Perform [[rRNA removal|03b Remove rRNA]] (*highly* suggested)
 4. This workflow requires [prenormalization](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/03%20Pre-Normalization%20for%20the%20Rescue%20Assembly.md) at multiple coverage settings with both programs.
 5. Follow the [EvidentialGene Workflow](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/rescue_assembly/04%20EvidentialGene%20for%20Rescue%20Assembly.md) for each pre-normalization set, which includes:
    1. Running your chosen assemblers in parallel (this pipeline runs rnaSPAdes, RNABloom, and Trinity by default)
