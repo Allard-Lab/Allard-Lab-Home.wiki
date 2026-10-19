@@ -1,5 +1,5 @@
 # Installing `conda`, an environment and package manager
-> [[→|01 Transcriptomics Setup]] If you already have conda installed, proceed to [environment setup|01 Transcriptomics Setup].
+> [[→|01 Transcriptomics Setup]] If you already have conda installed, proceed to [[environment setup|01 Transcriptomics Setup]].
 > 
 All of these instructions are specific to HMS's server O2. For other use cases, adjust accordingly. 
 
