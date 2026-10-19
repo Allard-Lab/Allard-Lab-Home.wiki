@@ -26,5 +26,6 @@
 ## Spatial Transcriptomics
 
 ## Using the Cluster
+* [[Introduction to O2]]
 * [[Automated O2 Login]]
 * [[O2 Helper Functions]]
