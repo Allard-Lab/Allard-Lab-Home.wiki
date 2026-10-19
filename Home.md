@@ -14,6 +14,8 @@ We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we t
 * Slack: https://allardlab.slack.com
 * Labsuit: https://www.app.labsuit.com/
 
+* [[Rotation Student Onboarding]]
+
 ## Bioinformatics
 Here you will find the docs for all the transcriptomics-related workflows and pipelines used by the Allard Lab at HMS. 
 
@@ -23,11 +25,13 @@ All of these instructions are specific to HMS's server O2. For other use cases, 
 * [[00 Install conda]]
 * [[01 Transcriptomics Setup]]
 * [[02 Trim Adapters & QC]]
+    * [[Evaluate QC Results]]
+    * [[02 basic scripts]]
 * [[03a Remove Contamination]]
 * [[03b Remove rRNA]]
-* [[03c Pre-Normalize Reads]]
-* [[04 Trinity-Only]]
-* [[04 Evidential Gene]]
+* [[03c Normalize Reads]]
+* [[04 Trinity]]
+* [[04 EvidentialGene]]
 * [[05 Annotation]]
     * [[05a Setup (only once)]]
 
@@ -39,3 +43,9 @@ All of these instructions are specific to HMS's server O2. For other use cases, 
 ### Single-Cell Transcriptomics
 
 ### Spatial Transcriptomics
+
+### Using the Cluster
+* [[Introduction to O2]]
+* [[Install conda on O2]]
+* [[Automated O2 Login]]
+* [[O2 Helper Functions]]
