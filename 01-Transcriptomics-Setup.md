@@ -1,5 +1,3 @@
-# Setting Up for Transcriptomics on O2
-
 > [[←|00 Install conda]] If you don't yet have python (miniconda) installed on O2 [[go back a step|00 Install conda]].
 > 
 > [[→|02 Trim Adapters & QC]] If you've already set up your conda environment, proceed to [[trimming|02 Trim Adapters & QC]].
