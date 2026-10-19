@@ -13,7 +13,7 @@ HMS IT maintains a [wiki for O2](https://harvardmed.atlassian.net/wiki/spaces/O2
 ## Basics
 Sometimes the cluster can be down for maintenance. If you are having trouble connecting, you can [check the cluster status](https://harvardmed.atlassian.net/wiki/spaces/O2/pages/1600651306/O2+Cluster+Status).
 
-If you have question about using the cluster, the first thing to try asking is Elissa and the next is to [open a ticket with IT](https://harvardmed.service-now.com/stat?id=requests). 
+If you have question about using the cluster, the first thing to try is to ask Elissa and the next is to [open a ticket with IT](https://harvardmed.service-now.com/stat?id=requests). 
 
 ### Accessing the Cluster
 If you need an account on O2, you can request [one here](https://ppms.us/harvard-hms/order/?pf=11&service=515) (must have an HMS account).
