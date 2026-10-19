@@ -1,4 +1,3 @@
-Welcome to the Allard Lab wiki!
 # Welcome to the Allard Lab wiki!
 We have joint lab meetings with the Wolfson Lab on **Thursdays at 9:15am**. We hold Journal Clubs on the **third Wednesday** of each month **at 1pm**. We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we talk about animal care - you should attend these meetings if you actively use live animals, otherwise you do not need to attend. 
 
@@ -7,7 +6,10 @@ Dropbox: https://www.dropbox.com/home/Allard%20Lab
 Slack: allardlab.slack.com
 Labsuit: https://www.app.labsuit.com/
 
-# Topics
+# Bioinformatics
+Here you will find the docs for all the transcriptomics-related workflows and pipelines used by the Allard Lab at HMS. 
+
+All of these instructions are specific to HMS's server O2. For other use cases, adjust accordingly. 
 ## Transcriptome Assembly
 * [[Workflow Overview]]
 * [[00 Install conda]]
