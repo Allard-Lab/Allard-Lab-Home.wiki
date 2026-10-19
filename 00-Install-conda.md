@@ -1,5 +1,5 @@
 # Installing `conda`, an environment and package manager
-> [→](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Setup.md) If you already have conda installed, proceed to [environment setup](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Setup.md).
+> [[→|01 Transcriptomics Setup]] If you already have conda installed, proceed to [environment setup|01 Transcriptomics Setup].
 > 
 All of these instructions are specific to HMS's server O2. For other use cases, adjust accordingly. 
 
