@@ -14,7 +14,7 @@ We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we t
 * Slack: https://allardlab.slack.com
 * Labsuit: https://www.app.labsuit.com/
 
-* [[Rotation Student Onboarding]]
+* For new lab members: [[Rotation Student Onboarding]]
 
 ## Bioinformatics
 Here you will find the docs for all the transcriptomics-related workflows and pipelines used by the Allard Lab at HMS. 
