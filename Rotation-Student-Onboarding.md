@@ -42,6 +42,23 @@ You will receive an email about activating your HMS account. Once you have it, y
 Once you have your O2 account ID, send it to Corey and ask him to add you to research.files
 
 ### Request Various Accounts from HMS IT
+#### Required
 [Dropbox Account](https://it.hms.harvard.edu/service/dropbox-business)
 * ask Corey to add you to the [Allard Lab dropbox](https://www.dropbox.com/home/Allard%20Lab) once you have an account
+
+#### Suggested
+[Adobe Creative Cloud](https://it.hms.harvard.edu/service/adobe-creative-cloud)
+* If you don't already have it, this will give you access to Photoshop, Illustrator, and Indesign
+
+[Harvard AI Sandbox](https://it.hms.harvard.edu/service/harvard-ai-sandbox)
+* The Harvard AI Sandbox gives you access to a nice set of models from OpenAI, Anthropic, and Google for free. This is in a secure environment that minimized security and privacy risks. Data entered into the Sandbox will not be used to train any vendor's large language models (LLMs). 
+* This is a good way to start using AI if you've never really used it before
+* You will have to complete AI training to get access
+
+#### Available in Lab
+We have a shared Alienware computer in the 3rd Bay meant to provide access to expensive or RAM-intensive programs, including:
+* GraphPad Prism
+* Adobe Creative Suite
+* Geneious
+* SnapGene
 
