@@ -2,7 +2,7 @@
 Depending on your sequencing and library prep approach, you may want to include or skip certain steps in the de novo transcriptome assembly workflow. 
 
 1. If your library used **polyA selection** and your sequencing depth is **standard** (30-100 million reads **total** across **all replicates**), then you can simply dump your trimmed (and optionally cleaned) reads into Trinity and create your assembly using a [[Trinity-Only approach | 04 Trinity]].
-    - *Tip:* if you want an easy way to count reads, [add a helper function to your o2 account](https://github.com/Allard-Lab/utils/blob/main/O2_helper_functions.md). 
+    - *Tip:* if you want an easy way to count reads, [[add a helper function to your o2 account|O2 Helper Functions]]. 
 2. If you tried a Trinity-only assembly and you have too many transcripts (>3x your genome size), then you may want to consider using the [EvidentialGene](http://arthropods.eugenes.org/EvidentialGene/) workflow to reduce redundancy.
 3. If you used an **rRNA depletion** library prep, such as the [Zymo-Seq RiboFree Total RNA Library Kit](https://www.zymoresearch.com/products/zymo-seq-ribofree-total-rna-library-kit?srsltid=AfmBOoqZHq-kJxrHBjePcmQcXmS-ad5uzYjRvtt0Wi3cpjcEDxnw1fGT), then you should strongly consider [[evaluating the rRNA content | 03b Remove rRNA]] of your reads and removing any remaining rRNA before assembly. 
 4. Regardless of your library preparation method, if you have **high sequencing depth**, you might consider using [[pre-normalization | 03c Normalize Reads]] to reduce read depth prior to assembly.
