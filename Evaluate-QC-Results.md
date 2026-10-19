@@ -44,4 +44,6 @@ When we design RNA-seq experiments, even using bulk approaches, we are often try
 
 ![](images/fastqc_overrepresented_sequences_plot.png)
 
+![](https://github.com/Allard-Lab/Transcriptomics-Docs/blob/d3f21241f5c81de38fbffd03eb160c56d5b9993b/images/fastqc_overrepresented_sequences_plot.png)
+
 What I see here is consistent patterns *within sample types* - In my 1-3month starve samples I have way more overrepresented sequences and in my seven-day starve (which is probably not that significant of a starve) has consistently lower overrepresentation. We expect overrepresentation in this dataset in general because of the presence of plastid cells, which are full of chloroplasts. The chloroplasts are going to skew the data strangely, so the presence of overrepresented sequences is not strange. 
