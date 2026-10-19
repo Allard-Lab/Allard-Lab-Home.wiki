@@ -1,1 +1,0 @@
-Request an O2 Account for yourself through PPMS for the [Research Computing Core](https://ppms.us/harvard-hms/order/?pf=11&service=515).

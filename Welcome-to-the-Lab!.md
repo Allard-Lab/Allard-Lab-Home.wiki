@@ -1,0 +1,43 @@
+# Rotation Student Onboarding
+## General Info
+We have joint lab meetings with the Wolfson Lab on **Thursdays at 9:15am**. We hold Journal Clubs on the **third Wednesday** of each month **at 1pm**. We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we talk about animal care - you should attend these meetings if you actively use live animals, otherwise you do not need to attend. 
+
+GitHub: https://github.com/Allard-Lab
+Dropbox: https://www.dropbox.com/home/Allard%20Lab
+Slack: allardlab.slack.com
+Labsuit: https://www.app.labsuit.com/
+
+Digital on-boarding for access to the HMS Cluster and other resources takes many steps and can take a little bit of time. DM Elissa on Slack with any questions. 
+
+## Ask Corey to add you to Slack
+This is the best place to contact other members of the lab, especially for quick things like onboarding questions. The newest Wolfson-Allard Lab Meeting Schedule is usually pinned to the "general" channel. 
+
+## Set up VPN on your personal computer
+HMS IT provides instructions [here](https://harvardmed.service-now.com/stat?id=kb_article_view&sysparm_article=KB0013509). A VPN allows you to access the HMS Network when you are off campus (similar to being logged into the Harvard Secure network). You will need to connect to it to log into our shared lab storage on `research.files` and it makes logging into O2 from off campus easier. 
+
+## Ask for CITE Training
+It is a good idea to get training to use the spinning disk confocal at [CITE](https://cite.hms.harvard.edu) sooner rather than later. It can take a few weeks to get fully trained. You can request training from their [website](https://cite.hms.harvard.edu) ("Request Microscope Training" button on the left). Fill out the training request form. You will need to give them some basic information about your project. It's okay if this is general. Include the following information:
+* Sample Description: sectioned tissue or dissociated cells with autofluorescence and fluorescent staining
+* Sample Mounting: coverslip mounted on a slide, cell suspension in glass-bottom Petri dish
+* Experiment description: multi-channel z-stack imaging and large-image stitching
+
+Don't worry, if you don't have your own samples we can help you prep some or lend you samples for practicing. 
+
+## For Non-HMS Students
+### Activate your HMS Account
+If you are not an HMS Student, you probably have a NetID unbeknownst to you. You can look it up by logging into [HarvardKey](https://key.harvard.edu) and clicking on **Manage Your Accounts and Services**. Scroll to the bottom of the page and you will see your **NetID**. You will need to send this to Corey and ask him to request a **sponsored role** for you. 
+
+You will receive an email about activating your HMS account. Once you have it, you can proceed with the next steps. 
+
+## Request an O2 account
+Request an O2 Account for yourself through PPMS for the [Research Computing Core](https://ppms.us/harvard-hms/order/?pf=11&service=515).
+
+You should receive an email from HMS IT within a few days with your login information and instructions. 
+
+### Ask Corey to add you to research.files
+Once you have your O2 account ID, send it to Corey and ask him to add you to research.files
+
+### Request Various Accounts from HMS IT
+[Dropbox Account](https://it.hms.harvard.edu/service/dropbox-business)
+* ask Corey to add you to the [Allard Lab dropbox](https://www.dropbox.com/home/Allard%20Lab) once you have an account
+
