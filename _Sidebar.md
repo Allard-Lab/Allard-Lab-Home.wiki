@@ -1,4 +1,6 @@
-[[Home]]
+# [[Home]]
+
+## General Lab Info
 
 ## Transcriptome Assembly
 * [[Workflow Overview]]
