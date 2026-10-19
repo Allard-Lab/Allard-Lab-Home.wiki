@@ -1,8 +1,8 @@
 # Setting Up for Transcriptomics on O2
 
-> [[←|00 Install conda]] If you don't yet have python (miniconda) installed on O2 [go back a step](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/00%20Install%20conda.md).
+> [[←|00 Install conda]] If you don't yet have python (miniconda) installed on O2 [[go back a step|00 Install conda]].
 > 
-> [→](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Trim%20Adapters%20and%20QC.md) If you've already set up your conda environment, proceed to [trimming](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Trim%20Adapters%20and%20QC.md).
+> [[→|02 Trim Adapters & QC]] If you've already set up your conda environment, proceed to [[trimming|02 Trim Adapters & QC]].
 
 
 This step ensures that:
