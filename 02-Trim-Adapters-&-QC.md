@@ -2,8 +2,12 @@
 > 
 > → If you're done trimming, the next step is to [map reads to a genome (if you have a genome reference)](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/O2%20Map%20and%20Count%20Reads.md), or to **proceed with *de novo* assembly** by [deciding which steps to include](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/Transcriptome%20Assembly%20Workflow%20Overview.md). If you already know you want to proceed with the [[Rare Transcript Rescue Assembly|04b (Rescue) Assembly]], proceed directly to [[that section|04b (Rescue) Assembly]]. 
 
+## Trimming and Checking Read Quality
+In this step, you will trim the adapters off the raw reads received from the sequencing company. You will then run multiQC to evaluate the quality of multiple samples at once. If you need help interpreting your MultiQC results (or FastQC results), refer to this section: [[Evaluate QC Results]].
 
-## Pipeline Scripts
+The pipeline scripts referenced here will process all the files in an input directory. For bare bones scripts you can run yourself, see [[02 Basic Scripts]]. 
+
+## Trimming
 `TrimGalore!` is a wrapper around `cutadapt` and will automatically detect your adapters and trim them. It does a great job on default settings in most cases. This script takes an input directory of fastq files, automatically detects forward and reverse file pairs, and trims all the files on default settings in paired mode. 
 
 ### TrimGalore Script Usage
