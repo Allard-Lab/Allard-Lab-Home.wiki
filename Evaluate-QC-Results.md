@@ -42,6 +42,6 @@ Same story, I have mixed slug and algae samples here and I see two distinct patt
 ### Overrepresented Sequences
 When we design RNA-seq experiments, even using bulk approaches, we are often trying to target a specific cell population. This means the overrepresentation is actually *the goal*. Take a look at my plot:
 
-![](https://github.com/Allard-Lab/Transcriptomics-Docs/blob/main/images/fastqc_overrepresented_sequences_plot.png | 400)
+![](https://github.com/Allard-Lab/Transcriptomics-Docs/blob/main/images/fastqc_overrepresented_sequences_plot.png){width=75%}
 
 What I see here is consistent patterns *within sample types* - In my 1-3month starve samples I have way more overrepresented sequences and in my seven-day starve (which is probably not that significant of a starve) has consistently lower overrepresentation. We expect overrepresentation in this dataset in general because of the presence of plastid cells, which are full of chloroplasts. The chloroplasts are going to skew the data strangely, so the presence of overrepresented sequences is not strange. 
