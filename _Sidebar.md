@@ -27,12 +27,12 @@
 ## Getting Set Up on O2
 
 ### Rotation Student Onboarding
-* Request an O2 Account
-* Request Allard Lab research.files access
-* Set up VPN
-* Install `conda` on O2
-* Get CITE Training
+* [[Request an O2 Account]]
+* [[Request Allard Lab research.files access]]
+* [[Set up VPN]]
+* [[Install `conda` on O2]]
+* [[Get CITE Training]]
 
 ### Using the Cluster
-* Automated O2 Login
-* O2 Helper Functions
+* [[Automated O2 Login]]
+* [[O2 Helper Functions]]
