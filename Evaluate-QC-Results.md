@@ -41,9 +41,8 @@ Same story, I have mixed slug and algae samples here and I see two distinct patt
 
 [[~/images/fastqc_per_sequence_gc_content_plot.png]]
 ![](../images/fastqc_per_sequence_gc_content_plot.png)
-![](
 ![](https://github.com/Allard-Lab/Transcriptomics-Docs/blob/main/images/fastqc_overrepresented_sequences_plot.png)
-)
+
 
 ### Overrepresented Sequences
 When we design RNA-seq experiments, even using bulk approaches, we are often trying to target a specific cell population. This means the overrepresentation is actually *the goal*. Take a look at my plot:
