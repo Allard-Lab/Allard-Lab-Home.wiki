@@ -1,11 +1,7 @@
-# Rotation Student Onboarding
-## General Info
-We have joint lab meetings with the Wolfson Lab on **Thursdays at 9:15am**. We hold Journal Clubs on the **third Wednesday** of each month **at 1pm**. We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we talk about animal care - you should attend these meetings if you actively use live animals, otherwise you do not need to attend. 
+## Welcome to the Lab!
+You can find general information about the lab, including meeting times and lab links on the [[Home]] page. 
 
-GitHub: https://github.com/Allard-Lab
-Dropbox: https://www.dropbox.com/home/Allard%20Lab
-Slack: allardlab.slack.com
-Labsuit: https://www.app.labsuit.com/
+This page should help you get set up on most of the systems you will utilize as a rotation student in the Allard Lab.
 
 Digital on-boarding for access to the HMS Cluster and other resources takes many steps and can take a little bit of time. DM Elissa on Slack with any questions. 
 
