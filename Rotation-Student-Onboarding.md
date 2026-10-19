@@ -33,6 +33,8 @@ Request an O2 Account for yourself through PPMS for the [Research Computing Core
 
 You should receive an email from HMS IT within a few days with your login information and instructions. 
 
+When you're ready to start using O2, see the [[Introduction to O2]] page.
+
 #### For Non-HMS Students -  Activate your HMS Account
 If you are not an HMS Student, you probably have a NetID unbeknownst to you. You can look it up by logging into [HarvardKey](https://key.harvard.edu) and clicking on **Manage Your Accounts and Services**. Scroll to the bottom of the page and you will see your **NetID**. You will need to send this to Corey and ask him to request a **sponsored role** for you. 
 
