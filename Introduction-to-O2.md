@@ -18,9 +18,16 @@ If you have question about using the cluster, the first thing to try is to ask E
 ### Accessing the Cluster
 If you need an account on O2, you can request [one here](https://ppms.us/harvard-hms/order/?pf=11&service=515) (must have an HMS account).
 
-While HMS provides a "web interface" for using O2 it is highly suggested you avoid using it. Learning to use the command line interface (CLI) is preferable for your development as an effective bioinformatician. We have also encountered issues with copy/paste behavior using the web interface that can cause mysterious script failures and much troubleshooting.
+While HMS provides a "web interface" for using O2 it is highly suggested you avoid using it. Learning to use the **command line interface** (CLI) is preferable for your development as an effective bioinformatician. We have also encountered issues with copy/paste behavior using the web interface that can cause mysterious script failures and much troubleshooting.
 
-To log into the cluster, open your CLI. On a Mac that is the program called "Terminal" (some people prefer to download and use the program "") and on a PC it is "Command Prompt" (some people prefer to download and use the program [PuTTY](https://putty.org/index.html))
+To log into the cluster, open your CLI. On a Mac that is the program called "Terminal" (some people prefer to download and use the program "iTerm2") and on a PC it is "Command Prompt" (some people prefer to download and use the program [PuTTY(https://putty.org/index.html) or Git Bash, which comes bundled with [Git for Windows](https://git-scm.com/install/windows)).
+
+Your CLI looks like a big black box you type into. Type `ssh` followed by your net id and then `@o2.hms.harvard.edu`:
+```bash
+ssh abc123@o2.hms.harvard.edu
+```
+
+This should connect you to the O2 cluster. You will be prompted to enter your password and two-factor authentication if you are off-campus. You can set up your personal computer to log in to O2 with the simple command `ssh {netID}` and to bypass the password prompt using the instruction on this page: [[Automated O2 Login]]. 
 
 ### User Quotas
 Each user has a limited space they are allowed to use on the cluster. There are **multiple locations** available to you as a user on O2, each with their **own quotas**. You can view your quota and space usage using the command `quota-v2` when logged onto O2. 
