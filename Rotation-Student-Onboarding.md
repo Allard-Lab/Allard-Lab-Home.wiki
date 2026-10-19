@@ -5,7 +5,7 @@ This page should help you get set up on most of the systems you will utilize as 
 
 Digital on-boarding for access to the HMS Cluster and other resources takes many steps and can take a little bit of time. DM Elissa on Slack with any questions. 
 
-## Initial Set
+## Initial Lab Things
 ### Ask Elissa to add you to the following services:
 * Slack
     * This is the best place to contact other members of the lab, especially for quick things like onboarding questions. 
