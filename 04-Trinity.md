@@ -1,5 +1,5 @@
 # *De Novo* Assembly with Trinity
-This page has instructions for performing a **Trinity-only** de novo transcriptome assembly. If you are unsure whether this is the approach you want, [go back to decide which approach to use](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/Transcriptome%20Assembly%20Workflow.md).
+This page has instructions for performing a **Trinity-only** de novo transcriptome assembly. If you are unsure whether this is the approach you want, [[go back to decide which approach to use|Workflow Overview]].
 
 ## Making the Sample List
 You will need to create a list of samples that will help the script figure out which files to pool. For example, if my input reads look like this (three replicates of two samples):
