@@ -27,16 +27,16 @@ It is a good idea to get training to use the spinning disk confocal at [CITE](ht
 Don't worry, if you don't have your own samples we can help you prep some or lend you samples for practicing. 
 
 ## Getting Set-Up with HMS IT
-### For Non-HMS Students
-#### Activate your HMS Account
-If you are not an HMS Student, you probably have a NetID unbeknownst to you. You can look it up by logging into [HarvardKey](https://key.harvard.edu) and clicking on **Manage Your Accounts and Services**. Scroll to the bottom of the page and you will see your **NetID**. You will need to send this to Corey and ask him to request a **sponsored role** for you. 
-
-You will receive an email about activating your HMS account. Once you have it, you can proceed with the next steps. 
 
 ### Request an O2 account
 Request an O2 Account for yourself through PPMS for the [Research Computing Core](https://ppms.us/harvard-hms/order/?pf=11&service=515).
 
 You should receive an email from HMS IT within a few days with your login information and instructions. 
+
+#### For Non-HMS Students -  Activate your HMS Account
+If you are not an HMS Student, you probably have a NetID unbeknownst to you. You can look it up by logging into [HarvardKey](https://key.harvard.edu) and clicking on **Manage Your Accounts and Services**. Scroll to the bottom of the page and you will see your **NetID**. You will need to send this to Corey and ask him to request a **sponsored role** for you. 
+
+You will receive an email about activating your HMS account. Once you have it, you can proceed with the next steps. 
 
 ### Ask Corey to add you to research.files
 Once you have your O2 account ID, send it to Corey and ask him to add you to research.files
