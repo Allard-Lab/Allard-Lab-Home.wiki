@@ -1,172 +1,261 @@
-## PC Instructions
-### Shortcut command to connect to O2
+This guide shows how to (1) set up a short `ssh o2` command and (2) log in without typing your password each time.
 
-These instructions are for **Windows**. Use **PowerShell** (search "PowerShell" in the Start menu) for the local commands. Windows 10/11 includes the OpenSSH client. To check, run `ssh -V`. If it isn't found, go to Settings → System → Optional features → add "OpenSSH Client".
+Instructions for [Windows](#Connecting to O2 with SSH (Windows)) or [Mac](# ). 
 
-On your **local machine**, in PowerShell, make sure the `.ssh` folder exists:
+## Connecting to O2 with SSH (Windows)
+
+This guide shows how to (1) set up a short `ssh o2` command and (2) log in without typing your password each time.
+
+> **Note:** Replace `YOUR_O2_USERNAME` (e.g. `abc1234`) with your own O2 username everywhere it appears.
+
+### Before you start
+
+Use **PowerShell** for all local commands (search "PowerShell" in the Start menu). Windows 10/11 includes the OpenSSH client. To check, run:
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.ssh"
+ssh -V
 ```
 
-Then add the config entry (replace `els8255` with your username):
-```powershell
-Add-Content "$HOME\.ssh\config" @"
+If the command isn't found, go to **Settings → System → Optional features**, then add **OpenSSH Client**.
 
-Host o2
-    HostName o2.hms.harvard.edu
-    User els8255
-    IdentityFile ~/.ssh/id_ed25519
-"@
+
+### 1. Shortcut command to connect to O2
+
+On your **local machine**, in PowerShell:
+
+1. Make sure the `.ssh` folder exists:
+    ```powershell
+    New-Item -ItemType Directory -Force "$HOME\.ssh"
+    ```
+
+2. Add the config entry, using your username:
+    ```powershell
+    Add-Content "$HOME\.ssh\config" @"
+
+    Host o2
+        HostName o2.hms.harvard.edu
+        User YOUR_O2_USERNAME
+        IdentityFile ~/.ssh/id_ed25519
+    "@
+    ```
+
+    This appends to the file, and creates it if it doesn't exist. It also avoids Notepad's habit of saving the file as `config.txt`, which SSH ignores.
+
+> **Note:** The closing `"@` must be at the very start of its line (no indentation), or PowerShell will give an error. If you paste the block above and get an error, remove any leading spaces before `"@`.
+
+> **Prefer to edit manually?** Run `notepad $HOME\.ssh\config`. When saving, set "Save as type" to **All files** and make sure the name is exactly `config`, with no `.txt`.
+
+You can now connect by running:
+```powershell
+ssh o2
 ```
 
-This appends to the file and creates it if it doesn't exist. It also avoids Notepad's habit of saving the file as `config.txt`, which SSH ignores.
+### 2. Log in without a password
 
-If you'd rather edit it manually, run `notepad $HOME\.ssh\config`. When saving, set "Save as type" to **All files** and make sure the name is exactly `config`, with no `.txt`.
+This removes the need to type your password when you log into O2.
 
-You can now connect to O2 by running `ssh o2` in PowerShell.
+> **Note:** If you are off campus, you will still need to complete 2-factor authentication unless you connect via the HMS VPN.
 
+#### Step 1: Check for an existing key
 
-### Automated password submission for O2
+```powershell
+ls ~/.ssh
+```
 
-This will bypass the need to input your password when you log into O2, but if you are off-campus you will still need to do 2-factor authentication (unless you connect via VPN).
+If you see `id_ed25519` and `id_ed25519.pub` (or `id_rsa` and `id_rsa.pub`), you already have a key. **Skip to Step 3.**
 
-1. Check for existing keys:
-    ```powershell
-    ls ~/.ssh
-    ```
+> **Tip:** If your key is `id_rsa`, replace `id_ed25519` with `id_rsa` in the config file above and in the commands below.
 
-    If you see files like `id_rsa`/`id_rsa.pub` or `id_ed25519`/`id_ed25519.pub`, you already have a key. If it's an `id_rsa` key, change `id_ed25519` to `id_rsa` in the config file and in the commands below.
+#### Step 2: Create a key (only if you don't have one)
 
-2. If not, create one. **If you do see files after running the above command, skip this step**.
-    ```powershell
-    ssh-keygen -t ed25519 -C "HMS O2 access"
-    ```
-    Press enter to accept the default location. A passphrase is optional.
+```powershell
+ssh-keygen -t ed25519 -C "HMS O2 access"
+```
 
-3. Copy your key to your O2 login. `ssh-copy-id` doesn't exist on Windows, so use the command below instead. You will need to update it with your own O2 account name (replace `abc1234`).
+Press `Enter` to accept the default location. A passphrase is optional.
 
-    ```powershell
-    Get-Content "$HOME\.ssh\id_ed25519.pub" | ssh abc1234@o2.hms.harvard.edu "mkdir -p ~/.ssh && chmod 700 ~/.ssh && tr -d '\r' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
-    ```
+#### Step 3: Copy your key to O2
 
-If it works, you will be asked about the authenticity of the server. Type "yes" and press enter.
+`ssh-copy-id` doesn't exist on Windows, so use this command instead:
 
-This will prompt for your HMS password once, then it will append your public key to `~/.ssh/authorized_keys` on O2 with correct permissions. The `tr -d '\r'` part strips the Windows line endings that PowerShell would otherwise add, since they can make the key unreadable on O2.
+```powershell
+Get-Content "$HOME\.ssh\id_ed25519.pub" | ssh YOUR_O2_USERNAME@o2.hms.harvard.edu "mkdir -p ~/.ssh && chmod 700 ~/.ssh && tr -d '\r' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
 
-Test that it worked by trying to connect to O2 again, possibly with your fancy new command: `ssh o2`
+- If asked about the authenticity of the server, type `yes` and press `Enter`.
+- You will be prompted for your HMS password once.
+- Your public key is then added to `~/.ssh/authorized_keys` on O2 with the correct permissions.
+- The `tr -d '\r'` part strips the Windows line endings that PowerShell would otherwise add, since they can make the key unreadable on O2.
 
-#### Alternative Approach
-If the above DID NOT WORK, then...
+#### Step 4: Test it
 
-1. Copy your public key to the clipboard:
+```powershell
+ssh o2
+```
+
+If you get in without a password prompt (aside from 2FA, if off campus), you're done.
+
+### Alternative approach (if Step 3 didn't work)
+
+1. **Copy your public key to the clipboard** (on your local machine):
     ```powershell
     Get-Content "$HOME\.ssh\id_ed25519.pub" | Set-Clipboard
     ```
     Or print it with `cat ~/.ssh/id_ed25519.pub` and copy the output manually.
 
-2. Now log on to O2:
+2. **Log on to O2:**
     ```powershell
-    ssh abc1234@o2.hms.harvard.edu
+    ssh YOUR_O2_USERNAME@o2.hms.harvard.edu
     ```
 
-3. Run the following **on O2** (these are Linux commands, so they're the same as on Mac):
+3. **On O2**, create the `.ssh` folder and open the key file. These are Linux commands, so they're the same as on Mac:
     ```bash
     mkdir -p ~/.ssh
     chmod 700 ~/.ssh
-
     nano ~/.ssh/authorized_keys
     ```
 
-4. Paste the public key into nano (right-click in the PowerShell window, or use `Ctrl+Shift+V`), then save by pressing `Ctrl+X`, `Y`, then `Enter`.
+4. **Paste** the public key into nano (right-click in the PowerShell window, or use `Ctrl+Shift+V`). Then save and exit with `Ctrl+X`, `Y`, `Enter`.
 
-5. Finish up:
+5. **Set permissions and log out:**
     ```bash
-    # update the permissions on the key
+    # restrict access to the key file
     chmod 600 ~/.ssh/authorized_keys
 
-    # then log out of O2
+    # log out of O2
     exit
     ```
 
-### Other options and troubleshooting
-- **Git Bash** (installed with Git for Windows) or **WSL** let you use the Mac instructions nearly unchanged, including `ssh-copy-id` in most cases. If you use WSL, keys live in the WSL home folder, which is separate from the Windows `C:\Users\you\.ssh`, so stick with one environment.
-- If it still asks for a password, run `ssh -v o2` to see whether your key is being offered.
-- Check that `config` has no `.txt` extension by running `ls ~/.ssh`.
-
-## Mac
-### Shortcut command to connect to O2
-On your **local machine**, edit your ssh config file:
-```bash
-nano ~/.ssh/config
-```
-
-Paste the following at the end of the file (but with your username)
-```bash
-Host o2
-    HostName o2.hms.harvard.edu
-    User els8255
-    IdentityFile ~/.ssh/id_ed25519
-```
-Save by pressing `control+X`, `Y` then `enter`
-
-You can now connect to o2 by running `ssh o2` in your terminal
+6. Test again with `ssh o2`.
 
 
-### Automated password submission for o2
-This will bypass the need to input your password when you log into O2, but if you are off-campus you will still need to do 2-factor authentication (unless you connect via VPN).
+### Other options
 
-1. Check for existing keys:
+- **Git Bash** (installed with Git for Windows) or **WSL** let you follow the Mac instructions nearly unchanged, including `ssh-copy-id` in most cases.
+- If you use WSL, your keys live in the WSL home folder, which is separate from the Windows `C:\Users\YOUR_WINDOWS_USERNAME\.ssh`. Stick with one environment.
+
+### Troubleshooting
+
+- **Still asked for a password?** Run `ssh -v o2` to see whether your key is being offered.
+- **`ssh o2` not recognized or ignored?** Run `ls ~/.ssh` and check that the file is named `config`, not `config.txt`. Also check the `Host o2` block for typos.
+- **"Permission denied"?** Re-check the permissions on O2: `~/.ssh` should be `700` and `authorized_keys` should be `600`.
+- **Key not working after copying?** Make sure you used the Step 3 command (with `tr -d '\r'`) or the alternative approach, since Windows line endings can break the `authorized_keys` file.
+
+---
+
+## Connecting to O2 with SSH (Mac)
+
+This guide shows how to (1) set up a short `ssh o2` command and (2) log in without typing your password each time.
+
+> **Note:** Replace `YOUR_O2_USERNAME` (e.g. `abc1234`) with your own O2 username everywhere it appears.
+
+
+### 1. Shortcut command to connect to O2
+
+On your **local machine**:
+
+1. Open your SSH config file:
     ```bash
-    ls ~/.ssh
+    nano ~/.ssh/config
     ```
 
-    If you see files like `id_rsa`/`id_rsa.pub` or `id_ed25519`/`id_ed25519.pub`, you already have a key.
-
-2. If not, create one. **If you do see files after running the above command, skip this step**.
-    ```bash
-    ssh-keygen -t ed25519 -C "HMS O2 access"
+2. Paste the following at the end of the file, using your username:
+    ```
+    Host o2
+        HostName o2.hms.harvard.edu
+        User YOUR_O2_USERNAME
+        IdentityFile ~/.ssh/id_ed25519
     ```
 
-3. Copy your key to your o2 login - you will need to update this line with your own O2 account name
+3. Save and exit: press `Control+X`, then `Y`, then `Enter`.
 
+You can now connect by running:
+```bash
+ssh o2
+```
+
+---
+
+### 2. Log in without a password
+
+This removes the need to type your password when you log into O2.
+
+> **Note:** If you are off campus, you will still need to complete 2-factor authentication unless you connect via the HMS VPN.
+
+#### Step 1: Check for an existing key
+
+```bash
+ls ~/.ssh
+```
+
+If you see `id_ed25519` and `id_ed25519.pub` (or `id_rsa` and `id_rsa.pub`), you already have a key. **Skip to Step 3.**
+
+> **Tip:** If your key is `id_rsa`, replace `id_ed25519` with `id_rsa` in the config file above and in the commands below.
+
+#### Step 2: Create a key (only if you don't have one)
+
+```bash
+ssh-keygen -t ed25519 -C "HMS O2 access"
+```
+
+Press `Enter` to accept the default location. A passphrase is optional.
+
+#### Step 3: Copy your key to O2
+
+```bash
+ssh-copy-id YOUR_O2_USERNAME@o2.hms.harvard.edu
+```
+
+- If asked about the authenticity of the server, type `yes` and press `Enter`.
+- You will be prompted for your HMS password once.
+- Your public key is then added to `~/.ssh/authorized_keys` on O2 with the correct permissions.
+
+#### Step 4: Test it
+
+```bash
+ssh o2
+```
+
+If you get in without a password prompt (aside from 2FA, if off campus), you're done.
+
+---
+
+### Alternative approach (if Step 3 didn't work)
+
+1. **Copy your public key to the clipboard** (on your local machine):
     ```bash
-    ssh-copy-id abc1234@o2.hms.harvard.edu
+    pbcopy < ~/.ssh/id_ed25519.pub
+    ```
+    Or print it with `cat ~/.ssh/id_ed25519.pub` and copy the output manually.
+
+2. **Log on to O2:**
+    ```bash
+    ssh YOUR_O2_USERNAME@o2.hms.harvard.edu
     ```
 
-If it works, you will be asked about the authenticity of the server. Type "yes" and press enter
+3. **On O2**, create the `.ssh` folder and open the key file:
+    ```bash
+    mkdir -p ~/.ssh
+    chmod 700 ~/.ssh
+    nano ~/.ssh/authorized_keys
+    ```
 
-This will prompt for your HMS password once, then it will automatically append your public key to `~/.ssh/authorized_keys` on O2 with correct permissions.
+4. **Paste** the public key into nano, then save and exit with `Control+X`, `Y`, `Enter`.
 
-Test that it worked by trying to connect to o2 again, possibly with your fancy new command: `ssh o2`
+5. **Set permissions and log out:**
+    ```bash
+    # restrict access to the key file
+    chmod 600 ~/.ssh/authorized_keys
 
-### Alternative Approach
-If above DID NOT WORK, then...
+    # log out of O2
+    exit
+    ```
 
-```bash
-#run
-cat ~/.ssh/id_ed25519.pub
+6. Test again with `ssh o2`.
 
-#the copy the output
-```
+---
 
-Now log on to o2:
-```bash
-ssh abc1234@o2.hms.harvard.edu
-```
+### Troubleshooting
 
-```bash
-mkdir -p ~/.ssh
-chmod 700 ~/.ssh
-
-nano ~/.ssh/authorized_keys
-```
-
-paste the public key into nano then save by pressing `control+X`, `Y` then `enter`
-
-```bash
-#update the permissions on the key
-chmod 600 ~/.ssh/authorized_keys
-
-#the log out of O2
-exit
-```
+- **Still asked for a password?** Run `ssh -v o2` to see whether your key is being offered.
+- **"Permission denied"?** Re-check the permissions on O2: `~/.ssh` should be `700` and `authorized_keys` should be `600`.
+- **`ssh o2` not recognized?** Make sure the `Host o2` block was saved in `~/.ssh/config` with no typos.
