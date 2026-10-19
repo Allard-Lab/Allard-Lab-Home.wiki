@@ -1,6 +1,6 @@
 This guide shows how to (1) set up a short `ssh o2` command and (2) log in without typing your password each time.
 
-Instructions for [Windows](#Connecting to O2 with SSH (Windows)) or [Mac](# ). 
+Instructions for [Windows](#Connecting-to-O2-with-SSH-(Windows)) or [Mac](# ). 
 
 ## Connecting to O2 with SSH (Windows)
 
