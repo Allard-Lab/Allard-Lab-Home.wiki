@@ -23,7 +23,9 @@
 
 ### Sequence Length Distribution
 Will be falsely flagged by MultiQC, especially in mixed data (here I have a starve time course in *Elysia* + *Bryopsis*)
-![](images/fastqc_sequence_length_distribution_plot.png)
+![](
+![](https://github.com/Allard-Lab/Transcriptomics-Docs/blob/main/images/fastqc_overrepresented_sequences_plot.png)
+)
 
 Your data is fine if:
 - ✅ Consistent across all samples
