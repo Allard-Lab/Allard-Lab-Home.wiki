@@ -20,7 +20,7 @@ If you need an account on O2, you can [request one here](https://ppms.us/harvard
 
 While HMS provides a "web interface" for using O2 it is highly suggested you avoid using it. Learning to use the **command line interface** (CLI) is preferable for your development as an effective bioinformatician. We have also encountered issues with copy/paste behavior using the web interface that can cause mysterious script failures and much troubleshooting.
 
-To log into the cluster, open your CLI. On a Mac that is the program called "Terminal" (some people prefer to download and use the program "iTerm2") and on a PC it is "Command Prompt" (some people prefer to download and use the program [PuTTY(https://putty.org/index.html) or Git Bash, which comes bundled with [Git for Windows](https://git-scm.com/install/windows)).
+To log into the cluster, open your CLI. On a Mac that is the program called "Terminal" (some people prefer to download and use the program "iTerm2") and on a PC it is "Command Prompt" (some people prefer to download and use the program [PuTTY](https://putty.org/index.html) or Git Bash, which comes bundled with [Git for Windows](https://git-scm.com/install/windows)).
 
 Your CLI looks like a big black box you type into. Type `ssh` followed by your net id and then `@o2.hms.harvard.edu`:
 ```bash
