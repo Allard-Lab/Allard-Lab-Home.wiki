@@ -31,7 +31,7 @@ alias jobeff="/n/data1/hms/cellbio/allard/lab/utils/check_jobs_enhanced.sh"
 
 alias jobs="squeue -u $USER -o '%.18i %.9P %.20j %.8u %.2t %.10M %.6D %R'"
 
-alias fairshare='sshare -l --format=Account,User,RawShares,NormShares,RawUsage,NormUsage,EffectvUsage,FairShare,TRESRunMins >
+alias fairshare='sshare -l --format=Account,User,RawShares,NormShares,RawUsage,NormUsage,EffectvUsage,FairShare,TRESRunMins | awk '\''NR<=2 || /'"$USER"'/'\'''
 
 # Custom functions
 
@@ -83,11 +83,10 @@ count_reads() {
 run_interactive() {
     srun --pty -p interactive \
         -t "${1:-0-12:00}" \
-        --mem="${2:-16G}" \
-        -c "${3:-4}" \
+        --cpus-per-task="${2:-8}" \
+        --mem="${3:-16G}" \
         /bin/bash
 }
-
 #untar or untar.gz a file
 untar() {
     if [ -z "$1" ]; then
@@ -111,7 +110,17 @@ untar() {
 }
 ```
 
-Then you have to load the new settings for them to take effect during this session
+You can also add custom aliases that will take you to certain locations when you type the alias and press enter. For example, since I have O2 login and immediately take me to my lab folder instead of home, I've added the following aliases to my .bashrc:
+
+```bash
+alias home='cd ~'
+
+alias lab='cd /n/data1/hms/cellbio/allard/lab/'
+```
+
+So when I type home and press <enter> I am taken to my home directory, and when I type lab and hit <enter> I'm taken back to the lab directory. 
+
+After you make edits to your `.bashrc`, you have to load the new settings for them to take effect during your current session:
 ```bash
 # Reload with new settings
 source ~/.bashrc
