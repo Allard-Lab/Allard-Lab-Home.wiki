@@ -1,4 +1,4 @@
-A high-performance computing cluster (HPCC) is a collection of many computers (or "nodes") that are connected together so they can work as an integrated system. This allows the cluster to have far more CPUs, memory, and storage than your laptop or personal computer. They are typically used for work that is too big or slow for a PC, such as:
+A high-performance computing cluster (HPCC) is a collection of many computers (or "nodes") that are connected together so they can work as an integrated system. This allows the cluster to have far more CPUs (cores), RAM (memory), and disk space (storage) than your laptop or personal computer. They are typically used for work that is too big or slow for a PC, such as:
 * processing sequencing data
 * large bioinformatics analyses
 * running the same analysis on hundreds of samples at once
@@ -6,7 +6,7 @@ A high-performance computing cluster (HPCC) is a collection of many computers (o
 * machine learning
 * any jobs that need hundreds of GB of RAM or multiple days to complete
 
-O2 is Harvard Medical School's HPCC that researchers use for these kinds of computational tasks. 
+O2 is Harvard Medical School's HPCC that researchers use for these kinds of computational tasks. O2 also has GPUs, specialized processors that are good for machine learning and graphics-related tasks.
 
 HMS IT maintains a [wiki for O2](https://harvardmed.atlassian.net/wiki/spaces/O2/overview) where you will also find more information and training materials that go much more in-depth than the information available here. 
 
@@ -16,7 +16,7 @@ Sometimes the cluster can be down for maintenance. If you are having trouble con
 If you have question about using the cluster, the first thing to try is to ask Elissa and the next is to [open a ticket with IT](https://harvardmed.service-now.com/stat?id=requests). 
 
 ### Accessing the Cluster
-If you need an account on O2, you can request [one here](https://ppms.us/harvard-hms/order/?pf=11&service=515) (must have an HMS account).
+If you need an account on O2, you can [request one here](https://ppms.us/harvard-hms/order/?pf=11&service=515) (must have an HMS account).
 
 While HMS provides a "web interface" for using O2 it is highly suggested you avoid using it. Learning to use the **command line interface** (CLI) is preferable for your development as an effective bioinformatician. We have also encountered issues with copy/paste behavior using the web interface that can cause mysterious script failures and much troubleshooting.
 
@@ -28,6 +28,43 @@ ssh abc123@o2.hms.harvard.edu
 ```
 
 This should connect you to the O2 cluster. You will be prompted to enter your password and two-factor authentication if you are off-campus. You can set up your personal computer to log in to O2 with the simple command `ssh {netID}` and to bypass the password prompt using the instruction on this page: [[Automated O2 Login]]. 
+
+### Nodes
+A node is a single computer within the cluster. Each node has its own CPUs and RAM. Nodes are linked together via a network connection. They also share disk space (storage) and are managed by a shared scheduler (Slurm). 
+
+When you first ssh into O2 you land on a **login node**. This is a special node type that has limited CPUs and RAM because it is meant to be used for light tasks, such as looking at your files or scheduling jobs. Multiple users can log into the same login node, so those resources are both limited and shared. Therefore, y should not run any demanding tasks on a login node, including downloading and installing programs or even moving big files around. Those tasks should be performed on a **compute node**. 
+
+**Compute nodes** are the main workhorse of the cluster. When you schedule jobs with Slurm (see more detail below), you are asking the cluster to dedicate a certain number of compute nodes and their cores to a task. Typically you would schedule that job with Slurm and then wait for it launch and finish running, which all happens in the background. If you need to perform a demanding task yourself, such as downloading data, moving big files, or running a program, you can schedule an **interactive job** for yourself, which will allocate a **compute node** to you and allow you to interface with it in a live terminal session. 
+
+You can run a 12-hour interactive session using the following command:
+```bash
+#12 hour interactive session
+srun --pty -t 0-12:00:00 -p interactive /bin/bash
+```
+If you would like a handy shortcut function for running an interactive session, check out the [[O2 Helper Functions]] page.
+
+If you are ever unsure what kind of node you are on, you can run the command `hostname`. If you attempt to perform a demanding task on a login node, the task may be killed and you will receive an email warning you to use an interactive session instead. Don't worry, this happens to everyone - but try not to do it too much or they will penalize you. 
+
+#### Terminology
+At this point, you may be encountering a lot of words you're familiar with but not precisely sure what they mean. You now know a **Node** is similar to your laptop - it is one of many single computers in the cluster. A **CPU** is technically a physical processor chip. A node may have 1,2, or more CPUs. A CPU can contain many **cores**, or independent physical processing units. *However*, when it comes to compute clusters, _CPU_ and _core_ tend to be used *interchangeably* and the hardware definition of CPU is ignored. Thus, when you are requesting resources CPU is interchangeable with core, e.g. `-c 4` ("4 CPUs") means 4 cores, _not_ 4 chips.  
+
+You may have also heard the term "thread", which is a unit of work created by a program that is then handed to the operating system to perform. The ability for a program to create multiple threads for a given computational task is completely dependent on how the program is written and will vary from program to program. A core can only execute one thread at a time, so you should allocate **one core per thread**. If you are now confused, this will make more sense as you start to run your own scripts. For now, just try to remember you should allocate 1:1 cores:threads.
+
+### SLURM
+Slurm (stands for "Simple Linux Utility for Resource Management") is the open-source job scheduler that runs on O2 (And many HPCs). It has three main jobs:
+1. Track resources: which nodes, cores, memory, and CPUs exist and which are busy or free
+2. Queue jobs: When you submit a job to Slurm, it will decide which job runs when based on priority and availability of resources
+3. Launch and monitor jobs: Slurm assigns compute nodes to your jobs, starts those jobs, and enforces any other limitations you request in your script. It also records and reports what happens with each job. 
+
+As you use the cluster, you will learn how to write an `sbatch` script, which is a script designed to be read by Slurm that gives it all the information it needs to schedule your job for you. You can read up on it, but the best way to learn is through trial and error and using existing scripts as templates. Each Slurm scheduler for different HPCs will need slightly different information and have different options, so you will need to become familiar with O2's particular flavor of sbatch and adapt your scripts in order to use it, even if you have used a Slurm scheduler on a different HPC in the past. 
+
+Slurm is designed to allocate access to resources fairly (however that is defined by the Resource Computing team that managed it) among all its users. Across a large research institution, demand for compute is almost always higher than supply, so choices must be made about whose jobs are scheduled when and how many resources each user is allowed to use. 
+
+O2 uses **priority** 
+
+#### Partitions
+
+
 
 ### User Quotas
 Each user has a limited space they are allowed to use on the cluster. There are **multiple locations** available to you as a user on O2, each with their **own quotas**. You can view your quota and space usage using the command `quota-v2` when logged onto O2. 
