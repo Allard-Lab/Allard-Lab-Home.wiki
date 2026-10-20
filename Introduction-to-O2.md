@@ -107,6 +107,7 @@ Each user has a limited space they are allowed to use on the cluster. There are 
 * 30TB Allard Lab directory (`/n/data1/hms/cellbio/allard`)
     * any files relevant to your research in Allard Lab should be here
     * this is where you will actively use O2 most of the time
+    * this space allocation is *shared*, this allocation is not per-user
 * 25TB scratch directory (`/n/scratch`)
     * scratch is for temporary files or working files - any permanent outputs should be copied onto `research.files` once you are done processing them
     * scratch is not backed up
@@ -123,4 +124,4 @@ While using pre-installed modules is very convenient, it can also be a nightmare
 
 Instead of using modules, all Allard Lab pipelines utilize the package manager `conda` to manage different environments where sets of programs are installed for different use-cases. Each user must manage their own conda environments. While this might sound daunting and tedious (unfortunately, you are correct), it is a great opportunity to learn how to use conda and understand environment management. This will ultimately serve you well going forward if you ever need to set up these kinds of bioinformatics pipelines and analyses in the future, so it's worth learning even if it's a bit of a pain at first. 
 
-The very first thing you will likely do on O2 is [[install `conda`|Install conda on O2]]. You can find more information about using `conda` on that page. 
+The very first thing you will likely do on O2 is [[install conda|Install conda on O2]]. You can find more information about using `conda` on that page. 
