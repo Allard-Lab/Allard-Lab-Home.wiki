@@ -22,6 +22,7 @@
 * [[04b (Rescue) Assembly]]
 
 ## Single-Cell Transcriptomics
+* [[Install R & R Studio]]
 
 ## Spatial Transcriptomics
 
