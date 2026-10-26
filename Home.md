@@ -1,5 +1,5 @@
 # Welcome to the Allard Lab wiki!
-Please note, these are *living docs*, which means they might be a work-in-progress, not always up-to-date, and sometimes broken (especially links). [[Red links]] are pages that are planned, but do not exist yet. 
+>Please note, these are *living docs*, which means they might be a work-in-progress, not always up-to-date, and sometimes broken (especially links). [[Red links]] are pages that are planned, but do not exist yet. 
 
 ## General Info
 Our primary lab space is located in 511 on the 5th floor of SGM. 
