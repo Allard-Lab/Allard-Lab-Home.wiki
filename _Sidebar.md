@@ -47,7 +47,7 @@
   <blockquote>
 
   * [[Intro to Slurm]]
-  * [[Writing sbatch scripts]]
+  * [[Writing & Submitting Jobs to Slurm]]
     
   </blockquote>
 </details>
