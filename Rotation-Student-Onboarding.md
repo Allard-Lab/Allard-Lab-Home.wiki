@@ -21,7 +21,7 @@ Digital on-boarding for access to the HMS Cluster and other resources takes many
     * Send Elissa the email address associated with your personal GitHub account, which should *not* be your Harvard email address (you should have a GitHub associated with your personal email address so that you don't lose access when you eventually leave the institution. You will be able to add your harvard email address as a secondary email on the account if you want)
 * eLabNext
     * [eLabNext](https://elab.hms.harvard.edu/) is Harvard electronic lab notebook system of choice
-    * Use of eLabNext is entirely up to you - we ask that you maintain a lab notebook _of some kind_, whether that is electronic or written (Corey will provide you with a physical lab notebook when you start)
+    * Use of eLabNext is entirely up to you - we ask that you maintain a detailed lab notebook _of some kind_, whether that is electronic or written (Corey will provide you with a physical lab notebook when you start)
     * Most lab members do not currently use eLabNext heavily, but some do, and you will be able to access other people's notes and protocols on it - so even if you don't use it yourself, you might find access useful
 
 ### Set up VPN on your personal computer
