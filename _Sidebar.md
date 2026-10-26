@@ -46,6 +46,7 @@
   <summary>Slurm</summary>
   <blockquote>
 
+  * [[Intro to Slurm]]
   * [[Writing sbatch scripts]]
     
   </blockquote>
