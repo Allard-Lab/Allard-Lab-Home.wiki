@@ -48,6 +48,7 @@
 
   * [[Intro to Slurm]]
   * [[Writing & Submitting Jobs to Slurm]]
+  * [[Optimizing Job Scheduling on O2]]
     
   </blockquote>
 </details>
