@@ -9,7 +9,7 @@ Depending on your sequencing and library prep approach, you may want to include 
 5. If you have **high sequencing depth**, but you are worried about losing rare trancripts with standard methods of addressing that challenge, consider using the [[Rescue Assembly Pipeline | 04b (Rescue) Assembly]].
 
 ## Optional steps: 
-- [Identify and remove contamination | 03a Remove Contamination] from your reads.
+- [[Identify and remove contamination | 03a Remove Contamination]] from your reads.
   - This step uses [Kraken2](https://github.com/DerrickWood/kraken2) to characterize which organism your reads came from based on kmer databases.
   - The kmer databases and taxonomy are already downloaded to O2.
   - You can run Kraken2 to analyze contamination without actually removing any reads.
@@ -31,7 +31,7 @@ Using [Trinity](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/tri
 ### EvidentialGene
 [[EvidentialGene | 04 EvidentialGene]] was developed to produce high quality, accurate gene sets from transcriptome data by combining multiple assemblies from different de novo assembly programs. Briefly, the program uses evidence from all the input assemblies in addition to standard protein databases to score the liklihood that transcripts are legitimate. In my experience, when my Trinity-only assemblies are too large, EvidentialGene consistently produces assemblies that are smaller and have less redundancy. An additional benefit of EvidentialGene is that it produces `.mrna`, `.cds`, and `.aa` files for all your transcripts, which can be useful for downstream uses.
 1. [[Trim adapters and QC | 02 Trim Adapters & QC]]
-2. Perform any optional steps, like [[cleaning | 03a Remove Contamination]], [[rRNA removal | Remove rRNA]], and/or [[prenormalization | 03c Normalize Reads]]
+2. Perform any optional steps, like [[cleaning | 03a Remove Contamination]], [[rRNA removal | 03b Remove rRNA]], and/or [[prenormalization | 03c Normalize Reads]]
 3. Follow the [[EvidentialGene Workflow | 04 EvidentialGene]], which includes:
    1. Running your chosen assemblers in parallel (this pipeline runs rnaSPAdes, RNABloom, and Trinity by default)
    2. Running EvidentialGene
