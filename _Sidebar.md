@@ -1,6 +1,7 @@
 ## [[Home]]
 * [[Rotation Student Onboarding]]
 
+---
 ## Transcriptome Assembly
 * [[Workflow Overview]]
 * [[00 Install conda]]
@@ -22,12 +23,27 @@
 * [[04b (Rescue) Assembly]]
 
 ## Single-Cell Transcriptomics
-* [[Install R & RStudio]]
+* [[Getting Started with scRNAseq]]
+* [[Mapping Reads with CellRanger (genome reference)]]
+* [[Mapping Reads with CellRanger (genome reference)]]
 
 ## Spatial Transcriptomics
 
+---
 ## Using the Cluster
 * [[Introduction to O2]]
 * [[Install conda on O2]]
 * [[Automated O2 Login]]
 * [[O2 Helper Functions]]
+
+## Using Programs & Programming Languages
+### R
+* [[Install R & RStudio]]
+* [[Intro to R & RStudio]]
+* [[Plotting in R]]
+* [[Writing Functions in R]]
+
+### Python
+* [[Install Miniconda & Jupyter Notebook]]
+* [[Using Jupyter Notebook on O2]]
+* 
