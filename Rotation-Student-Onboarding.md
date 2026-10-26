@@ -22,7 +22,7 @@ Digital on-boarding for access to the HMS Cluster and other resources takes many
 * eLabNext
     * [eLabNext](https://elab.hms.harvard.edu/) is Harvard electronic lab notebook system of choice
     * Use of eLabNext is entirely up to you - we ask that you maintain a detailed lab notebook _of some kind_, whether that is electronic or written (Corey will provide you with a physical lab notebook when you start)
-    * Most lab members do not currently use eLabNext heavily, but some do, and you will be able to access other people's notes and protocols on it - so even if you don't use it yourself, you might find access useful
+    * Most lab members do not currently use eLabNext heavily, but some do. You will be able to access other people's notes and protocols on it - so even if you don't use it yourself, you might find access useful
 
 ### Set up VPN on your personal computer
 HMS IT provides instructions [here](https://harvardmed.service-now.com/stat?id=kb_article_view&sysparm_article=KB0013509). A VPN allows you to access the HMS Network when you are off campus (similar to being logged into the Harvard Secure network). You will need to connect to it to log into our shared lab storage on `research.files` and it makes logging into O2 from off campus easier. 
