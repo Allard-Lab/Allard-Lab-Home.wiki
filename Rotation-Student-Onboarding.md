@@ -13,11 +13,11 @@ Digital on-boarding for access to the HMS Cluster and other resources takes many
 * Wolfson-Allard Listserv
     * We share this Listserv with the Wolfson Lab to organize social events and manage shared lab spaces
 * Labsuit
-    * We use [labsuit](https://www.labsuit.com) to manage lab supplies and ordering
+    * We use [Labsuit](https://www.labsuit.com) to manage lab supplies and ordering
 * GitHub
-    * You're reading the docs on GitHub right now! But this wiki is actually public. In order to access all the repositories in the [Allard-Lab GitHub](https://github.com/Allard-Lab), and to make your own, you will need to be added to the organization.  
-* [eLabNext](https://elab.hms.harvard.edu/)
-    * This is Harvard electronic lab notebook system of choice
+    * You're reading the docs on GitHub right now! But this wiki is actually public. In order to access private repositories in the [Allard-Lab GitHub](https://github.com/Allard-Lab), and to make your own, you will need to be added to the organization.  
+* eLabNext
+    * [eLabNext](https://elab.hms.harvard.edu/) is Harvard electronic lab notebook system of choice
     * Use of eLabNext is entirely up to you - we ask that you maintain a lab notebook _of some kind_, whether that is electronic or written (Corey will provide you with a physical lab notebook when you start)
     * Most lab members do not currently use eLabNext heavily, but some do, and you will be able to access other people's notes and protocols on it - so even if you don't use it yourself, you might find access useful
 
