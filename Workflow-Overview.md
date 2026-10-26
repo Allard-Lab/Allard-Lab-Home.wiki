@@ -9,7 +9,7 @@ Depending on your sequencing and library prep approach, you may want to include 
 5. If you have **high sequencing depth**, but you are worried about losing rare trancripts with standard methods of addressing that challenge, consider using the [[Rescue Assembly Pipeline | 04b (Rescue) Assembly]].
 
 ## Optional steps: 
-- ][Identify and remove contamination | 03a Remove Contamination] from your reads.
+- [Identify and remove contamination | 03a Remove Contamination] from your reads.
   - This step uses [Kraken2](https://github.com/DerrickWood/kraken2) to characterize which organism your reads came from based on kmer databases.
   - The kmer databases and taxonomy are already downloaded to O2.
   - You can run Kraken2 to analyze contamination without actually removing any reads.
