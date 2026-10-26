@@ -67,7 +67,7 @@ Refer to the [[Intro to Slurm]] page for more information about FairShare.
 When you [[write an sbatch script | Writing & Submitting Jobs to Slurm]] you will have to specify which partition O2 should use. Partitions are groups of nodes that have shared rules and characteristics, like specific hardware. Read more about partitions on the [[Writing & Submitting Jobs to Slurm]] page. 
 
 The limits for the four partitions you will use most often are:
-* `priority`: 12 hours, 250GB, 20 cores, will schedule right away, but **limit of two active jobs**
+* `priority`: 12 hours, 250GB, 20 cores, will schedule right away but **limited to two active jobs**
 * `short`: 12 hours, 250GB, 20 cores
 * `medium`: 5 days, 250GB, 20 cores
 * `long`: 30 days, 250GB, 20 cores
