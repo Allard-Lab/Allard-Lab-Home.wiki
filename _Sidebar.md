@@ -24,26 +24,52 @@
 
 ### Single-Cell Transcriptomics
 * [[Getting Started with scRNAseq]]
-* [[Mapping Reads with CellRanger (genome reference)]]
-* [[Mapping Reads with CellRanger (genome reference)]]
+* [[Mapping Reads with CellRanger]]
 
 ### Spatial Transcriptomics
 
 ## Bioinformatics Background
 ### Using the Cluster
-* [[Introduction to O2]]
-* [[Install conda on O2]]
-* [[Automated O2 Login]]
-* [[O2 Helper Functions]]
+<details>
+  <summary>HMS O2 Cluster</summary>
+  <blockquote>
 
-### Using Programs & Programming Languages
-#### R
-* [[Install R & RStudio]]
-* [[Intro to R & RStudio]]
-* [[Plotting in R]]
-* [[Writing Functions in R]]
+  * [[Introduction to O2]]
+  * [[Install conda on O2]]
+  * [[Automated O2 Login]]
+  * [[O2 Helper Functions]]
+    
+  </blockquote>
+</details>
 
-#### Python
-* [[Install Miniconda & Jupyter Notebook]]
-* [[Using Jupyter Notebook on O2]]
-* 
+<details>
+  <summary>Slurm</summary>
+  <blockquote>
+
+  * [[Writing sbatch scripts]]
+    
+  </blockquote>
+</details>
+
+### Programming Languages
+<details>
+  <summary>R</summary>
+  <blockquote>
+
+  * [[Install R & RStudio]]
+  * [[Intro to R & RStudio]]
+  * [[Plotting in R]]
+  * [[Writing Functions in R]]
+    
+  </blockquote>
+</details>
+
+<details>
+  <summary>Python</summary>
+  <blockquote>
+
+  * [[Install Miniconda & Jupyter Notebook]]
+  * [[Using Jupyter Notebook on O2]]
+    
+  </blockquote>
+</details>
