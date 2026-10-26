@@ -72,6 +72,8 @@ The limits for the four partitions you will use most often are:
 * `medium`: 5 days, 250GB, 20 cores
 * `long`: 30 days, 250GB, 20 cores
 
+Importantly, _you do **not** need to write your own sbatch scripts when using an Allard Lab Pipeline_! These pipelines are designed to use existing scripts and take your setting as arguments or input configuration files. 
+
 ### User Quotas
 Each user has a limited space they are allowed to use on the cluster. There are **multiple locations** available to you as a user on O2, each with their **own quotas**. You can view your quota and space usage using the command `quota-v2` when logged onto O2. 
 
