@@ -15,7 +15,6 @@ We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we t
 * Dropbox: https://www.dropbox.com/home/Allard%20Lab
 * Slack: https://allardlab.slack.com
 * Labsuit: https://www.app.labsuit.com/
-
 * For new lab members: [[Rotation Student Onboarding]]
 
 ## Bioinformatics
