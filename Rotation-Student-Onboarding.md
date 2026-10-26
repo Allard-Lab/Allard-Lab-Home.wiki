@@ -1,7 +1,9 @@
 ## Welcome to the Lab!
 You can find general information about the lab, including meeting times and lab links on the [[Home]] page. 
 
-This page should help you get set up on most of the systems you will utilize as a rotation student in the Allard Lab. As you get started, keep in mind that we ask you to backup all your data, code, and files to `research.files` and formally write up any protocols you developed on eLabNext or Github *before you end your rotation*. If you end up joining us long term, you'll thank yourself! Otherwise, you will be ensuring that someone else can pick up where you left off and your hard work here won't go to waste. 
+This page should help you get set up on most of the systems you will utilize as a rotation student in the Allard Lab. 
+
+As you get started, keep in mind that we ask you to backup all your data, code, and files to `research.files` and formally write up any protocols you developed on eLabNext or Github *before you end your rotation*. If you end up joining us long term, you'll thank yourself! Otherwise, you will be ensuring that someone else can pick up where you left off and your hard work here won't go to waste. 
 
 Digital on-boarding for access to the HMS Cluster and other resources takes many steps and can take a little bit of time. DM Elissa on Slack with any questions. 
 
