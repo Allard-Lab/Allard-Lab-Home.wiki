@@ -1,8 +1,8 @@
 ## [[Home]]
 * [[Rotation Student Onboarding]]
 
----
-## Transcriptome Assembly
+## Allard Lab Pipelines
+### Transcriptome Assembly
 * [[Workflow Overview]]
 * [[00 Install conda]]
 * [[01 Transcriptomics Setup]]
@@ -17,33 +17,33 @@
 * [[05 Annotation]]
     * [[05a Setup (only once)]]
 
-### Rescue Assembly
+#### Rescue Assembly
 * [[03c (Rescue) Pre-Normalize Reads]]
 * [[04a (Rescue) EvidentialGene ]]
 * [[04b (Rescue) Assembly]]
 
-## Single-Cell Transcriptomics
+### Single-Cell Transcriptomics
 * [[Getting Started with scRNAseq]]
 * [[Mapping Reads with CellRanger (genome reference)]]
 * [[Mapping Reads with CellRanger (genome reference)]]
 
-## Spatial Transcriptomics
+### Spatial Transcriptomics
 
----
-## Using the Cluster
+## Bioinformatics Background
+### Using the Cluster
 * [[Introduction to O2]]
 * [[Install conda on O2]]
 * [[Automated O2 Login]]
 * [[O2 Helper Functions]]
 
-## Using Programs & Programming Languages
-### R
+### Using Programs & Programming Languages
+#### R
 * [[Install R & RStudio]]
 * [[Intro to R & RStudio]]
 * [[Plotting in R]]
 * [[Writing Functions in R]]
 
-### Python
+#### Python
 * [[Install Miniconda & Jupyter Notebook]]
 * [[Using Jupyter Notebook on O2]]
 * 
