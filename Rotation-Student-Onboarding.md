@@ -1,12 +1,12 @@
 ## Welcome to the Lab!
 You can find general information about the lab, including meeting times and lab links on the [[Home]] page. 
 
-This page should help you get set up on most of the systems you will utilize as a rotation student in the Allard Lab.
+This page should help you get set up on most of the systems you will utilize as a rotation student in the Allard Lab. As you get started, keep in mind that we ask you to backup all your data, code, and files to `research.files` and formally write up any protocols you developed on eLabNext or Github *before you end your rotation*. If you end up joining us long term, you'll thank yourself! Otherwise, you will be ensuring that someone else can pick up where you left off and your hard work here won't go to waste. 
 
 Digital on-boarding for access to the HMS Cluster and other resources takes many steps and can take a little bit of time. DM Elissa on Slack with any questions. 
 
 ## Initial Lab Things
-### Ask Elissa to add you to the following services:
+### Ask Elissa to add you to the following services if you haven't been already:
 * Slack
     * This is the best place to contact other members of the lab, especially for quick things like onboarding questions. 
     * The newest Wolfson-Allard Lab Meeting Schedule is usually pinned to the "general" channel. 
@@ -14,6 +14,12 @@ Digital on-boarding for access to the HMS Cluster and other resources takes many
     * We share this Listserv with the Wolfson Lab to organize social events and manage shared lab spaces
 * Labsuit
     * We use [labsuit](https://www.labsuit.com) to manage lab supplies and ordering
+* GitHub
+    * You're reading the docs on GitHub right now! But this wiki is actually public. In order to access all the repositories in the [Allard-Lab GitHub](https://github.com/Allard-Lab), and to make your own, you will need to be added to the organization.  
+* [eLabNext](https://elab.hms.harvard.edu/)
+    * This is Harvard electronic lab notebook system of choice
+    * Use of eLabNext is entirely up to you - we ask that you maintain a lab notebook _of some kind_, whether that is electronic or written (Corey will provide you with a physical lab notebook when you start)
+    * Most lab members do not currently use eLabNext heavily, but some do, and you will be able to access other people's notes and protocols on it - so even if you don't use it yourself, you might find access useful
 
 ### Set up VPN on your personal computer
 HMS IT provides instructions [here](https://harvardmed.service-now.com/stat?id=kb_article_view&sysparm_article=KB0013509). A VPN allows you to access the HMS Network when you are off campus (similar to being logged into the Harvard Secure network). You will need to connect to it to log into our shared lab storage on `research.files` and it makes logging into O2 from off campus easier. 
@@ -41,7 +47,39 @@ If you are not an HMS Student, you probably have a NetID unbeknownst to you. You
 You will receive an email about activating your HMS account. Once you have it, you can proceed with the next steps. 
 
 ### Ask Corey to add you to research.files
-Once you have your O2 account ID, send it to Corey and ask him to add you to research.files
+Once you have your O2 account ID, send it to Corey and ask him to add you to research.files. Once you are added to the Allard Lab research.files group you can use our shared lab storage at `research.files.med.harvard.edu/Cell_Biology/AllardLab`. Official instructions are [here](https://it.hms.harvard.edu/service/file-servers-and-shared-folders). 
+
+>[!TIP]
+>You must either be on campus (Harvard Secure wifi) or connected using the HMS VPN to access research.files.
+
+#### Connect to research.files on a Mac
+1. Click on your desktop or a Finder window
+2. Use the top menu bar to navigate to Go > Connect to Server
+3. Input this location, but filled in with your NetID: `smb://abc1234@research.files.med.harvard.edu`
+4. Select `Cell_Biology` from the list (yes, `Cell Biology` will also work, but best practice is to avoid spaces)
+5. The Cell_Biology folder on research.files will now be mounted as a Volume on your computer, where you will only be able to see the AllardLab directory (and maybe the Salic_Lab shortcut)
+
+>[!TIP]
+>You can use the + button in the Connect to Server window to save this location in the permanent list
+
+#### Connect to research.files on Windows
+1. Open Windows File Explorer
+2. Select "This PC" from the left side
+3. Click the button with three dots (...) from the menu bar and select "Map Network Drive"
+4. Enter `\\research.files.med.harvard.edu\Cell_Biology` as the Folder
+    * You can check the `Reconnect at sign-in` to have your computer attempt to access research.files any time you log back in, but note that it will fail if you are not on Harvard Secure or VPN
+5. Click "Finish"
+6. Fill in your username as (replace NETID with your actual NetID): `MED\NETID` 
+    * Fill in the password you use for all HMS sign-ins
+    * Check the "remember my credentials" *only* if this is your personal computer that is password protected
+7. Click OK
+8. The Cell Biology directory will appear under "Network locations" in "This PC"
+
+#### Set up your `research.files`
+
+1. Once you are connected (see instructions above), make yourself a folder
+2. Please try to keep *all* files and documents related to your research in the Allard Lab in this folder. As long as you have VPN set up, this ensures that you will be able to access it any time, as long as you have an internet connection. 
+3. If you find staying connected to `research.files` too onerous to work exclusively on it (the reliance on an internet connection can make things slow), then set yourself up to easily back up your files to `research.files`. 
 
 ### Request Various Accounts from HMS IT
 #### Required
