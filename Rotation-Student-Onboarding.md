@@ -18,6 +18,7 @@ Digital on-boarding for access to the HMS Cluster and other resources takes many
     * We use [Labsuit](https://www.labsuit.com) to manage lab supplies and ordering
 * GitHub
     * You're reading the docs on GitHub right now! But this wiki is actually public. In order to access private repositories in the [Allard-Lab GitHub](https://github.com/Allard-Lab), and to make your own, you will need to be added to the organization.  
+    * Send Elissa the email address associated with your personal GitHub account, which should *not* be your Harvard email address (you should have a GitHub associated with your personal email address so that you don't lose access when you eventually leave the institution. You will be able to add your harvard email address as a secondary email on the account if you want)
 * eLabNext
     * [eLabNext](https://elab.hms.harvard.edu/) is Harvard electronic lab notebook system of choice
     * Use of eLabNext is entirely up to you - we ask that you maintain a lab notebook _of some kind_, whether that is electronic or written (Corey will provide you with a physical lab notebook when you start)
