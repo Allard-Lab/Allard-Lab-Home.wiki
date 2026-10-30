@@ -57,50 +57,28 @@ All of these instructions are specific to HMS's server O2. For other use cases, 
 
 ## Bioinformatics Background
 ### Using the Cluster
-<details>
-  <summary>HMS O2 Cluster</summary>
-  <blockquote>
+#### HMS O2 Cluster
+* [[Introduction to O2]]
+* [[Install conda on O2]]
+* [[Automated O2 Login]]
+* [[O2 Helper Functions]]
+* [[Set up research.files]]
+* [[Transferring files to and from O2]]
 
-  * [[Introduction to O2]]
-  * [[Install conda on O2]]
-  * [[Automated O2 Login]]
-  * [[O2 Helper Functions]]
-  * [[Set up research.files]]
-  * [[Transferring files to and from O2]]
-    
-  </blockquote>
-</details>
+#### Slurm
+* [[Intro to Slurm]]
+* [[Writing & Submitting Jobs to Slurm]]
+* [[Optimizing Job Scheduling on O2]]
 
-<details>
-  <summary>Slurm</summary>
-  <blockquote>
-
-  * [[Intro to Slurm]]
-  * [[Writing & Submitting Jobs to Slurm]]
-  * [[Optimizing Job Scheduling on O2]]
-    
-  </blockquote>
-</details>
 
 ### Programming Languages
-<details>
-  <summary>R</summary>
-  <blockquote>
+#### R
+* [[Install R & RStudio]]
+* [[Intro to R & RStudio]]
+* [[Plotting in R]]
+* [[Writing Functions in R]]
 
-  * [[Install R & RStudio]]
-  * [[Intro to R & RStudio]]
-  * [[Plotting in R]]
-  * [[Writing Functions in R]]
-    
-  </blockquote>
-</details>
 
-<details>
-  <summary>Python</summary>
-  <blockquote>
-
-  * [[Install Miniconda & Jupyter Notebook]]
-  * [[Using Jupyter Notebook on O2]]
-    
-  </blockquote>
-</details>
+#### Python
+* [[Install Miniconda & Jupyter Notebook]]
+* [[Using Jupyter Notebook on O2]]
