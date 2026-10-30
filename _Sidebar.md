@@ -38,6 +38,7 @@
   * [[Install conda on O2]]
   * [[Automated O2 Login]]
   * [[O2 Helper Functions]]
+  * [[Set up research.files]]
     
   </blockquote>
 </details>
