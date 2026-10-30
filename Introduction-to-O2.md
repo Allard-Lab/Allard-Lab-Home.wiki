@@ -67,7 +67,7 @@ Refer to the [[Intro to Slurm]] page for more information about FairShare.
 When you [[write an sbatch script | Writing & Submitting Jobs to Slurm]] you will have to specify which partition O2 should use. Partitions are groups of nodes that have shared rules and characteristics, like specific hardware. Read more about partitions on the [[Writing & Submitting Jobs to Slurm]] page. 
 
 The limits for the four partitions you will use most often are:
-* `priority`: 12 hours, 250GB, 20 cores, will schedule right away but **limited to two active jobs**
+* `priority`: 12 hours, 250GB, 20 cores, will schedule right away but is **limited to two active jobs**
 * `short`: 12 hours, 250GB, 20 cores
 * `medium`: 5 days, 250GB, 20 cores
 * `long`: 30 days, 250GB, 20 cores
@@ -86,6 +86,7 @@ Each user has a limited space they are allowed to use on the cluster. There are 
     * scratch is for temporary files or working files - any permanent outputs should be copied onto `research.files` once you are done processing them
     * scratch is not backed up
     * files on scratch are deleted if they are not modified for 45 days
+    * you have to set up a scratch folder for yourself on O2 (only once). Instructions for how to do this are on the [[01 Transcriptomics Setup]] page. 
 * 15TB `research.files` (`/n/files/Cell Biology/AllardLab`)
     * any data should be backed up here immediately upon downloading from the core/sequencing company
     * all files related to your research in the Allard Lab should be backed up here *frequently*
