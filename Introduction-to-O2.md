@@ -91,7 +91,7 @@ Each user has a limited space they are allowed to use on the cluster. There are 
     * any data should be backed up here immediately upon downloading from the core/sequencing company
     * all files related to your research in the Allard Lab should be backed up here *frequently*
     * all files related to your research in the Allard Lab *must* be saved here, preferably well-organized, before you leave the lab (that includes ending your rotation, even if you intend on coming back)
-    * [[instructions for setting up research.files | Set up Allard Lab research.files]]
+    * [[instructions for setting up research.files | Set up research.files]]
 
 ## Software Management on O2
 O2 has a limited number of programs available through modules, which are listed [here](https://harvardmed.atlassian.net/wiki/spaces/O2/pages/1605010115/Currently+Available+Software+on+O2). 
