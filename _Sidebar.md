@@ -28,6 +28,12 @@
 
 ### Spatial Transcriptomics
 
+## Data Analysis
+### Differential Expression Analysis
+* [[Intro to Aligners]]
+* [[01 Map Reads to Reference]]
+* [[02 Differential Expression with DESeq]]
+
 ## Bioinformatics Background
 ### Using the Cluster
 <details>
@@ -39,6 +45,7 @@
   * [[Automated O2 Login]]
   * [[O2 Helper Functions]]
   * [[Set up research.files]]
+  * [[Transferring files to and from O2]]
     
   </blockquote>
 </details>
