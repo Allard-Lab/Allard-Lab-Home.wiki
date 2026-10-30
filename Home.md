@@ -17,10 +17,12 @@ We hold an optional **Tank Meeting** all other **Wednesdays at 1pm**, where we t
 * Labsuit: https://www.app.labsuit.com/
 * For new lab members: [[Rotation Student Onboarding]]
 
-## Bioinformatics
+
+## Allard Lab Pipelines
 Here you will find the docs for all the transcriptomics-related workflows and pipelines used by the Allard Lab at HMS. 
 
 All of these instructions are specific to HMS's server O2. For other use cases, adjust accordingly. 
+
 ### Transcriptome Assembly
 * [[Workflow Overview]]
 * [[00 Install conda]]
@@ -42,11 +44,63 @@ All of these instructions are specific to HMS's server O2. For other use cases, 
 * [[04b (Rescue) Assembly]]
 
 ### Single-Cell Transcriptomics
+* [[Getting Started with scRNAseq]]
+* [[Mapping Reads with CellRanger]]
 
 ### Spatial Transcriptomics
 
+## Data Analysis
+### Differential Expression Analysis
+* [[Intro to Aligners]]
+* [[01 Map Reads to Reference]]
+* [[02 Differential Expression with DESeq]]
+
+## Bioinformatics Background
 ### Using the Cluster
-* [[Introduction to O2]]
-* [[Install conda on O2]]
-* [[Automated O2 Login]]
-* [[O2 Helper Functions]]
+<details>
+  <summary>HMS O2 Cluster</summary>
+  <blockquote>
+
+  * [[Introduction to O2]]
+  * [[Install conda on O2]]
+  * [[Automated O2 Login]]
+  * [[O2 Helper Functions]]
+  * [[Set up research.files]]
+  * [[Transferring files to and from O2]]
+    
+  </blockquote>
+</details>
+
+<details>
+  <summary>Slurm</summary>
+  <blockquote>
+
+  * [[Intro to Slurm]]
+  * [[Writing & Submitting Jobs to Slurm]]
+  * [[Optimizing Job Scheduling on O2]]
+    
+  </blockquote>
+</details>
+
+### Programming Languages
+<details>
+  <summary>R</summary>
+  <blockquote>
+
+  * [[Install R & RStudio]]
+  * [[Intro to R & RStudio]]
+  * [[Plotting in R]]
+  * [[Writing Functions in R]]
+    
+  </blockquote>
+</details>
+
+<details>
+  <summary>Python</summary>
+  <blockquote>
+
+  * [[Install Miniconda & Jupyter Notebook]]
+  * [[Using Jupyter Notebook on O2]]
+    
+  </blockquote>
+</details>
