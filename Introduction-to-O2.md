@@ -58,7 +58,7 @@ When you run jobs on the cluster, you will submit them to Slurm (see [[Writing &
 `FairShare` is a factor that applies to the entire Allard Lab group (`allard_coa431`) on O2. This means the entire lab's usage of O2 will change our `FairShare` factor. You can look up the lab's `FairShare` using the command below, or add it as a handy function by following the instructions on the page: [[O2 Helper Functions]].
 
 ```bash
-'sshare -l --format=Account,User,RawShares,NormShares,RawUsage,NormUsage,EffectvUsage,FairShare,TRESRunMins | awk '\''NR<=2 || /'"$USER"'/'\'''
+sshare -l --format=Account,User,RawShares,NormShares,RawUsage,NormUsage,EffectvUsage,FairShare,TRESRunMins | awk '\''NR<=2 || /'"$USER"'/'\''
 ```
 
 Refer to the [[Intro to Slurm]] page for more information about FairShare.
