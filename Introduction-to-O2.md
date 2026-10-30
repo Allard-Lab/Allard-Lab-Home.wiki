@@ -77,7 +77,7 @@ Importantly, _you do **not** need to write your own sbatch scripts when using an
 ### User Quotas
 Each user has a limited space they are allowed to use on the cluster. There are **multiple locations** available to you as a user on O2, each with their **own quotas**. You can view your quota and space usage using the command `quota-v2` when logged onto O2. 
 
-* 100GB home directory (`/home`)
+* 100GB home directory (`~`)
 * 30TB Allard Lab directory (`/n/data1/hms/cellbio/allard`)
     * any files relevant to your research in Allard Lab should be here
     * this is where you will actively use O2 most of the time
