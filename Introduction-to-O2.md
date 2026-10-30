@@ -27,7 +27,7 @@ Your CLI looks like a big black box you type into. Type `ssh` followed by your n
 ssh abc123@o2.hms.harvard.edu
 ```
 
-This should connect you to the O2 cluster. You will be prompted to enter your password and two-factor authentication if you are off-campus. You can set up your personal computer to log in to O2 with the simple command `ssh {netID}` and to bypass the password prompt using the instruction on this page: [[Automated O2 Login]]. 
+This should connect you to the O2 cluster. You will be prompted to enter your password and two-factor authentication if you are off-campus. You can set up your personal computer to log in to O2 with the simple command `ssh o2` and to bypass the password prompt using the instruction on this page: [[Automated O2 Login]]. 
 
 ### Nodes
 A node is a single computer within the cluster. Each node has its own CPUs and RAM. Nodes are linked together via a network connection. They also share disk space (storage) and are managed by a shared scheduler (Slurm). 
