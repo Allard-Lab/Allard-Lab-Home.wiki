@@ -116,9 +116,11 @@ You can also add custom aliases that will take you to certain locations when you
 alias home='cd ~'
 
 alias lab='cd /n/data1/hms/cellbio/allard/lab/'
+
+alias scratch='cd /n/scratch/users/${USER:0:1}/${USER}'
 ```
 
-So when I type home and press `<enter>` I am taken to my home directory, and when I type lab and hit `<enter>` I'm taken back to the lab directory. 
+So when I type home and press `<enter>` I am taken to my home directory, and when I type lab and hit `<enter>` I'm taken back to the lab directory, etc. 
 
 After you make edits to your `.bashrc`, you have to load the new settings for them to take effect during your current session:
 ```bash
