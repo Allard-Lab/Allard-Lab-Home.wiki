@@ -41,8 +41,8 @@ Don't worry, if you don't have your own samples we can help you prep some or len
 
 ## Getting Set-Up with HMS IT
 
-### Request three things from Corey: O2 account, add to hpc_allard group on O2 and Allard_Lab on research.files
-Ask Corey to add you to O2. You can copy and paste this email that he can use for IT, but he has to the be one to request it:
+### Request three things from Corey
+Ask Corey to create an O2 account for you, add you to the hpc_allard group on O2, and to the Allard_Lab group on research.files. You can copy & paste and edit this email that he can use for IT, but he has to the be one to request it:
 ```
 <<insert your name>> is joining my lab as a rotation student. 
 
