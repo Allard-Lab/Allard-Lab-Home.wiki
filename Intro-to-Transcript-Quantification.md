@@ -47,10 +47,9 @@ Different transcript isoforms from the same gene appear as separate reference en
 
 The main limitation is dependence on the supplied transcript models: a transcript that is absent from the reference cannot be explicitly quantified as that transcript. Reads from missing transcripts may remain unmapped or be assigned to similar reference transcripts.
 
-> Salmon can include genomic sequences as **decoys** alongside transcript sequences. These provide competing mapping targets that help prevent incorrect transcript assignments; they are not additional transcripts whose expression is being estimated.
+**Salmon** can include genomic sequences as **decoys** alongside transcript sequences. These provide competing mapping targets that help prevent incorrect transcript assignments; they are not additional transcripts whose expression is being estimated.
 
 ## Multimapping and shared exons
-
 A read is not always specific to one reference sequence. Two related forms of ambiguity are especially important.
 
 ### Genomic multimapping
@@ -68,15 +67,11 @@ Consider a simplified gene with two transcript isoforms:
     Transcript B: [Exon 1]        [Exon 3]
 
 Assuming these sequences are otherwise unique:
-
 - A read entirely within **Exon 1** or **Exon 3** is compatible with both transcripts.
 - A read within **Exon 2** supports Transcript A.
 - A read spanning the **Exon 1–Exon 3 junction** supports Transcript B.
 - A read spanning the **Exon 1–Exon 2 junction** supports Transcript A.
 
-The key distinction is:
-
-> **A uniquely mapped genomic read is not necessarily uniquely assignable to a transcript.**
 
 ### How quantification tools handle ambiguity
 Salmon and kallisto use evidence across the dataset to estimate transcript abundances rather than requiring every read to identify one transcript uniquely. Reads compatible with multiple transcripts contribute to statistical estimates alongside more discriminating evidence.
