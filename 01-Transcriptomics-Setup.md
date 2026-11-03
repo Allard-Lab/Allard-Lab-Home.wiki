@@ -20,7 +20,7 @@ To create your scratch folder:
 Official O2 scratch directory docs [here](https://harvardmed.atlassian.net/wiki/spaces/O2/pages/2652045313/Scratch+Storage). 
 
 ## Set-Up
-If you don't already have conda installed on O2, start here [O2 Install conda](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/00%20Install%20conda.md)
+If you don't already have conda installed on O2, start here: [[00 Install conda]]
 
 ### Start an Interactive Session
 When you are installing programs you should do so in an interactive session, because there is some computation going on:
