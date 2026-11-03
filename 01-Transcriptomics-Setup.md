@@ -63,4 +63,5 @@ Activate your `transcriptomes` environment to check that everything worked:
 conda activate transcriptomes
 ```
 When you activate a new conda environment, you should see the name in parentheses at the beginning of your command prompt change to your environment name:
+
 ![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/env_example.png)
