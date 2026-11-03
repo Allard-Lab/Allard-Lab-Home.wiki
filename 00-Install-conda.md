@@ -11,9 +11,9 @@ srun --pty -t 0-12:00:00 -p interactive /bin/bash
 ```
 
 ### Clean Installation
-This tutorial will install Miniconda3 onto your computer.
+This tutorial will install `miniconda` for your O2 account
 
-Fetch the latest version of miniconda
+Fetch the latest version of `miniconda`
 ```bash
 #install the latest 64-bit version
 wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
