@@ -41,20 +41,39 @@ Don't worry, if you don't have your own samples we can help you prep some or len
 
 ## Getting Set-Up with HMS IT
 
-### Request an O2 account
-Request an O2 Account for yourself through PPMS for the [Research Computing Core](https://ppms.us/harvard-hms/order/?pf=11&service=515).
+### Request three things from Corey: O2 account, add to hpc_allard group on O2 and Allard_Lab on research.files
+Ask Corey to add you to O2. You can copy and paste this email that he can use for IT, but he has to the be one to request it:
+```
+<<insert your name>> is joining my lab as a rotation student. 
 
-You should receive an email from HMS IT within a few days with your login information and instructions. 
+Can you create an O2 account for them, netID <<insert your NetID>>? 
 
-When you're ready to start using O2, see the [[Introduction to O2]] page.
+Please also add them to the hpc_allard account on O2 and the Allard_Lab group on research.files. 
+
+Thank you!
+```
+
+When you're ready to start using O2, see the [[Introduction to O2]] page. 
+To quickly test whether you have an O2 account, you can try to connect (replace `abc123` with YOUR NetID): 
+```
+ssh abc123@o2.hms.harvard.edu
+```
+If you can log in with your usual HMS password then you have an O2 account! If you can't log in, then one has not been made for you yet. 
+
+And to see if you are in the hpc_allard group, try:
+```
+cd /n/data1/hms/cellbio/allard/lab
+```
+
+If you see permission denied, you are not yet added. 
 
 #### For Non-HMS Students -  Activate your HMS Account
 If you are not an HMS Student, you probably have a NetID unbeknownst to you. You can look it up by logging into [HarvardKey](https://key.harvard.edu) and clicking on **Manage Your Accounts and Services**. Scroll to the bottom of the page and you will see your **NetID**. You will need to send this to Corey and ask him to request a **sponsored role** for you. 
 
 You will receive an email about activating your HMS account. Once you have it, you can proceed with the next steps. 
 
-### Ask Corey to add you to research.files
-Once you have your O2 account ID, send it to Corey and ask him to add you to research.files. Once you are added to the Allard Lab research.files group you can use our shared lab storage at `research.files.med.harvard.edu/Cell_Biology/AllardLab`. Official instructions are [here](https://it.hms.harvard.edu/service/file-servers-and-shared-folders). 
+### Accessing research.files
+Once you are added to the Allard Lab research.files group you can use our shared lab storage at `research.files.med.harvard.edu/Cell_Biology/AllardLab`. Official instructions are [here](https://it.hms.harvard.edu/service/file-servers-and-shared-folders). 
 
 >[!TIP]
 >You must either be on campus (Harvard Secure wifi) or connected using the HMS VPN to access research.files.
