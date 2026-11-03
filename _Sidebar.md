@@ -31,6 +31,7 @@
 ## Data Analysis
 ### Differential Expression Analysis
 * [[Intro to Transcript Quantification]]
+    * [[kallisto vs. salmon]]
 * [[Map Reads to Genome Reference]]
     * [[01 Map Reads to Genome (basic scripts)]]
     * [[01b STAR Txm Reference]]
