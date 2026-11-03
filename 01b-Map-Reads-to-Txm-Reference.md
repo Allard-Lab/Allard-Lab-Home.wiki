@@ -1,6 +1,6 @@
 > [[←|02 Trim Adapters & QC]] If you haven't trimmed your reads yet, you may need to [[go back a step|02 Trim Adapters & QC]]. If you don't yet have the `transcriptomes` conda env, see [[01 Transcriptomics Setup]].
 >
-> → Looking for gene-level counts for DESeq2? Use [[<<kallisto quantification page>>]], not this page. If you have a genome and annotation, see [[01 Map Reads to Genome Reference]].
+> If you have a genome and annotation, see [[01 Map Reads to Genome Reference]].
 
 ## Map Reads to a *de novo* Transcriptome
 In this step, you will map your trimmed paired-end reads to a transcriptome FASTA (for example, from Trinity) with STAR. The script does the whole job in one command:
