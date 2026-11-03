@@ -42,7 +42,7 @@ cd /n/data1/hms/cellbio/allard/lab/utils
 ls
 ```
 
-this *should* be the most updated .yml file. 
+this *should* be the most updated .yml file. You can also copy and paste the file from [here](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/utils/transcriptomes_env.yml).
 
 Now create the conda environment:
 ```bash
