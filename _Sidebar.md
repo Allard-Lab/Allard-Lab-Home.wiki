@@ -6,6 +6,7 @@
   <blockquote>
   
   * [[Set up research.files]]
+  * [[Set up scratch folder on O2]]
   * [[Transferring files around]]
     
   </blockquote>
