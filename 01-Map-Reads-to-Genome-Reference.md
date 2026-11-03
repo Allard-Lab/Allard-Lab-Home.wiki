@@ -11,10 +11,7 @@ In this step, you will map your trimmed paired-end reads to a reference genome w
 
 Memory, CPUs, and time for the index build are chosen automatically from the size of your genome, and alignment memory is chosen from the size of the index. You can override any of them.
 
-The pipeline script referenced here will process all the files in an input directory. For bare-bones commands you can run yourself, see [[<<Manual Workflow (Mapping)>>]].
-
-> [!WARNING] Run with `bash`, not `sbatch`
-> `run_star_genome.sh` is a launcher. Run it with `bash` on a login node. It submits its own SLURM jobs.
+The pipeline script referenced here will process all the files in an input directory. For bare-bones commands you can run yourself, see [[01 Map Reads (basic scripts)]].
 
 ## Before You Start
 You will need:
@@ -90,7 +87,8 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_star_genome.sh 
 
 The script prints a summary of what it will do before submitting anything. Check the **Index** and **Memory/task** lines, then let it run. Three jobs are submitted: the index build, the alignment array (which waits for the index), and a summary job.
 
-> [!IMPORTANT] Where the index is saved, and reusing it
+> [!IMPORTANT] 
+> Where the index is saved, and reusing it
 > The index is saved **next to your genome FASTA** as `<fasta_name>_STAR_index/`. For the example above, that is `.../genomes/eclarki/GCA_033675545.1_ASM3367554v1_genomic_STAR_index/`.
 >
 > **You only need to build the index once per genome.** The script prints the index location when it submits the build. For every later run on the same genome, either:
@@ -106,10 +104,12 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_star_genome.sh 
 ```
 The index must have been built **with a GTF**. If it wasn't, the script stops and tells you to rebuild it with `--genome` and `--gtf`.
 
-> [!TIP] Re-running after failures
+> [!TIP] 
+> Re-running after failures
 > Samples whose BAM already exists in the output directory are skipped. If some samples fail, run the same command again and only the missing ones are processed.
 
-> [!WARNING] Don't launch the same command twice while the index is still building
+> [!WARNING] 
+> Don't launch the same command twice while the index is still building
 > The script only detects a *finished* index, so a second launch would submit a second build into the same directory. Wait for the index job to finish (`squeue -u $USER`) before re-running.
 
 ## Automatic Resource Sizing
@@ -173,7 +173,8 @@ If `~/.forward` is set, you get an email when the index is built and when mappin
 > ```
 > If col3 ≈ col4, the library is unstranded (use col2). If one is much larger than the other, use that column.
 
-> [!note] Disk space
+> [!NOTE] 
+> Disk space
 > Sorted BAMs are large. If you only need mapping statistics, keep the `*_Log.final.out` files and delete the BAMs. Run large jobs from scratch space.
 
 ## Troubleshooting
