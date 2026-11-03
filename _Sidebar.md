@@ -32,6 +32,7 @@
 ### Differential Expression Analysis
 * [[Intro to Transcript Quantification]]
 * [[01 Map Reads to Reference]]
+    * [[01 Map Reads to Reference (manual)]]
 * [[02 Differential Expression with DESeq]]
 
 ## Bioinformatics Background
