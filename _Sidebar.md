@@ -30,7 +30,7 @@
 
 ## Data Analysis
 ### Differential Expression Analysis
-* [[Intro to Aligners]]
+* [[Intro to Transcript Quantification]]
 * [[01 Map Reads to Reference]]
 * [[02 Differential Expression with DESeq]]
 
