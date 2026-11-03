@@ -47,8 +47,18 @@ Now, when you use the `conda` command to install, it will automatically install 
 
 ### Use `mamba`, a better solver for conda
 
-You can install packages with the typical `conda install` command. However, a newer solver has been written for conda using C++, which tends to be much faster than the original `conda` solver. `mamba` comes automatically with `conda`. If you create a new environment with the `mamba` command then your new environment will automatically have mamba available. If you use the old `conda create` command, then you will need to run `conda install mamba` before you can use the `mamba` solver.
+You can install packages with the typical `conda install` command. However, a newer solver has been written for conda using C++, which tends to be much faster than the original `conda` solver. If you create a new environment with the `mamba` command then your new environment will automatically have mamba available. If you use the old `conda create` command, then you will need to run `conda install mamba` before you can use the `mamba` solver.
 
+Install mamba in your base environment (only once)
+```bash
+# deactivate and active conda envs and return to base
+conda activate
+
+#install the mamba solver
+conda install mamba
+```
+
+Example of how to make an environment with mamba
 ```bash
 # create a new environment with mamba:
 mamba create -n myenv
