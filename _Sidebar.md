@@ -31,10 +31,11 @@
 ## Data Analysis
 ### Differential Expression Analysis
 * [[Intro to Transcript Quantification]]
-* [[01 Map Reads to Genome Reference]]
-    * [[01 Map Reads (basic scripts)]]
-* [[01 Map Reads to Transcriptome Reference]]
-* [[02 Differential Expression with DESeq]]
+* [[Map Reads to Genome Reference]]
+    * [[01 Map Reads to Genome (basic scripts)]]
+    * [[01b STAR Txm Reference]]
+* [[Quantify Transcripts (Txm Reference)]]
+* [[Differential Expression with DESeq]]
 
 ## Bioinformatics Background
 ### Using the Cluster
