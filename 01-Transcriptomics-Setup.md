@@ -40,7 +40,7 @@ nano
 
 # paste the file contents
 
-# press ctrl+X to ext - you will be asked whether you want to save
+# press ctrl+X to exit - you will be asked whether you want to save
 
 # press y to confirm you want to save changes
 
