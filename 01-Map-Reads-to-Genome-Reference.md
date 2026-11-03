@@ -163,10 +163,12 @@ If `~/.forward` is set, you get an email when the index is built and when mappin
 
 ## Checking Your Results
 
-> [!TIP] Mapping quality
+> [!TIP] 
+> Mapping quality
 > Open the summary (`star_summary_*.out`) or each `*_Log.final.out`. Uniquely mapped reads below ~70% are worth investigating (wrong reference, contamination, poor annotation). Lower values are expected if you are mapping to a different species.
 
-> [!WARNING] Choose the right count column before running DESeq2
+> [!WARNING] 
+> Choose the right count column before running DESeq2
 > `ReadsPerGene.out.tab` has four columns: `gene_id | unstranded | read 1 same strand | read 1 reverse strand`. The first four rows are summary rows (`N_unmapped`, etc.). For dUTP/Illumina stranded kits you usually want **column 4**. Check it on a real sample:
 > ```bash
 > grep -v '^N_' sample_ReadsPerGene.out.tab | awk '{a+=$2; b+=$3; c+=$4} END{print "col2="a, "col3="b, "col4="c}'
