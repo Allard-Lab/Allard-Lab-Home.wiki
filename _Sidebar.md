@@ -1,5 +1,6 @@
 ## [[Home]]
-* [[Rotation Student Onboarding]]
+* [[Rotation student onboarding]]
+* [[Transferring files around]]
 
 ## Allard Lab Pipelines
 ### Transcriptome Assembly
