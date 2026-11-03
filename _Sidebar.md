@@ -4,9 +4,9 @@
 <details>
   <summary>Useful Links</summary>
   <blockquote>
-
-  * [[Transferring files around]]
+  
   * [[Set up research.files]]
+  * [[Transferring files around]]
     
   </blockquote>
 </details>
