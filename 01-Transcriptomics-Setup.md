@@ -32,26 +32,22 @@ srun --pty -t 0-12:00:00 -p interactive /bin/bash
 ### Environment Setup
 You are going to use a .yml file I generated from my `transcriptomes` environment to set up your own conda environment called `transcriptomes`:
 
-First, copy the contents of the transcriptomes_env.yml from GitHub and save it as a new file on O2
+First, locate the shared .yml file for the transcriptomes env, located at `/n/data1/hms/cellbio/allard/lab/utils`
 
 ```bash
-# open the text editor
-nano
+# navigate to dir
+cd /n/data1/hms/cellbio/allard/lab/utils
 
-# paste the file contents
-
-# press ctrl+X to exit - you will be asked whether you want to save
-
-# press y to confirm you want to save changes
-
-# type the filename, then press enter to save
-transcriptomes_env.yml
+# look at contents
+ls
 ```
+
+this *should* be the most updated .yml file. 
 
 Now create the conda environment:
 ```bash
-# deactivate any active envs
-conda deactivate
+# deactivate any active envs (this will return you to the "base" environment)
+conda activate
 
 # create your new environment using the .yml file
 conda env create -f transcriptomes_env.yml
