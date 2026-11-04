@@ -37,9 +37,10 @@ source ~/.bashrc
 ## Installing Packages from channels
 Channels are a collection of recipes, build infrastructure, and distributions for python packages. There are many different channels, but Conda-forge is the most extensive and tends to be kept up-to-date. It is a good idea to install packages from the same channel as much as possible to help reduce conflicts. You can choose to set your default channels with the following code: 
 ```bash
-conda config --add channels conda-forge
 conda config --add channels bioconda
+conda config --add channels conda-forge
 conda config --set channel_priority strict
+conda config --show channels channel_priority
 ```
 
 Now, when you use the `conda` command to install, it will automatically install from conda-forge first, e.g.:
