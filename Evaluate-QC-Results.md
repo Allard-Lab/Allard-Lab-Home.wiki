@@ -1,5 +1,33 @@
 ## Interpreting Your MultiQC Results
 
+### Copy the MultiQC HTML file to your local computer
+You can use FileZilla to copy the MultiQC Report (multiqc_report.html) to your local computer in order to view it. 
+
+
+If you would prefer to copy the file using the terminal, you can use the following approach:
+```
+#cd into your working directory
+
+#make sure the .html file was created
+ls -lh multiqc_report.html
+
+#run this for the filepath and copy the output
+pwd
+```
+
+In a **new terminal window** that is **local to your computer** run the following command:
+```bash
+# replace the brackets {} with your relevant info
+rsync -avz {YOUR_USERNAME}@o2.hms.harvard.edu:{PWD}/multiqc_report.html {LOCAL_DESTINATION}
+
+#e.g. this is what mine looks like, which will save the file in my downloads folder (mac):
+rsync -avz els8255@o2.hms.harvard.edu:/n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/00_fastq/trimmed/multiqc_report.html ~/Downloads/
+
+# you can use scp if you prefer
+scp {YOUR_USERNAME}@o2.hms.harvard.edu:{PWD}/multiqc_report.html {LOCAL_DESTINATION}
+```
+_Fun Trick_: if you drag and drop a folder from your computer into the terminal window, it will fill in the path to that location. So you just need to add a space after .html and then drag and drop to finish the command
+
 ### ✅ **IMPORTANT**
 
 - **Per base/sequence quality scores** - Want consistent, high quality (≥Q30)
