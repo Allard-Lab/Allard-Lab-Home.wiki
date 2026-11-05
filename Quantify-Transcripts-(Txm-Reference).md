@@ -10,23 +10,16 @@ In this step, you will quantify your trimmed paired-end reads against a transcri
 3. Summarizes pseudoalignment rates and emails you when it finishes
 
 > [!NOTE]
-> This step produces **transcript-level abundance estimates** (`abundance.tsv` / `abundance.h5`) that you can import into R with tximport for DESeq2. kallisto does not produce BAM files. If you want alignments or STAR-style mapping diagnostics, see [[<<Map to Transcriptome (STAR) page>>]].
-
-> [!WARNING]
-> kallisto's pseudoalignment can show **lower mapping rates than Salmon** on fragmented or non-model *de novo* assemblies. If your rates look low, run [[<<Salmon page>>]] on the same reads and compare before drawing conclusions. See [[#Interpreting the pseudoalignment rate]].
+> This step produces **transcript-level abundance estimates** (`abundance.tsv` / `abundance.h5`) that you can import into R with tximport for DESeq2. kallisto does not produce BAM files. If you want alignments or STAR-style mapping diagnostics, see [[STAR Txm Reference]].
 
 The pipeline script referenced here will process all the files in an input directory. For bare-bones commands you can run yourself, see [[<<Manual Workflow (Mapping)>>]].
-
-> [!WARNING]
-> Run with `bash`, not `sbatch`
-> `run_kallisto.sh` is a launcher. Run it with `bash` on a login node. It submits its own SLURM jobs.
 
 ## Before You Start
 You will need:
 - **Trimmed paired-end reads** in one directory (see [[02 Trim Adapters & QC]]). Subdirectories are ignored.
 - **A transcriptome FASTA** (plain or `.gz`) with **unique transcript names**. kallisto uses the header up to the first space as the transcript ID, and the script stops with an error if it finds a duplicate.
 - **Write access** to the folder containing the FASTA, because the index is saved there by default. If you can't write there, use `-x` to choose another location.
-- **Your library's strandedness** (see [[#Strandedness]]).
+- Your library's **strandedness** (bulk RNA-seq is usually *un-stranded*). See the [#Strandedness] section below for more info. 
 
 ### Supported read file names
 R1/R2 pairs are auto-detected. Supported naming conventions (also `.fq.gz`):
@@ -89,7 +82,7 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
 ```
 Three jobs are submitted: the index build, the quantification array (which waits for the index), and a summary job.
 
-> [!important] Where the index is saved, and reusing it
+> [!IMPORTANT] Where the index is saved, and reusing it
 > The index is a single file saved **next to your transcriptome FASTA** as `<fasta_name>.kallisto.idx`. For the example above, that is `.../Trinity.kallisto.idx`.
 >
 > **You only need to build the index once per transcriptome.** The script prints the index location when it submits the build. For every later run on the same transcriptome, either:
@@ -107,13 +100,13 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     --strand rf
 ```
 
-> [!tip] Re-running after failures
+> [!TIP] Re-running after failures
 > Samples that already have a finished `<sample>_kallisto/abundance.tsv` are skipped. If some samples fail, run the same command again and only the missing ones are processed. A sample appears under its final name only when kallisto has finished it, so a killed job never leaves a half-finished result behind.
 
-> [!warning] Don't launch the same command twice while the index is still building
+> [!WARNING] Don't launch the same command twice while the index is still building
 > The script only detects a *finished* index, so a second launch would submit a second build. Wait for the index job to finish (`squeue -u $USER`) before re-running.
 
-## Strandedness
+### Strandedness
 kallisto does not detect strandedness for you. The wrong setting will quietly lose or misassign counts, so check before you run.
 
 | `--strand` | Meaning | Typical library |
@@ -124,10 +117,11 @@ kallisto does not detect strandedness for you. The wrong setting will quietly lo
 
 If you don't know your library type, check with the Salmon `-l A` automatic setting, which reports the inferred type in `lib_format_counts.json`. If you also have a genome, the `ReadsPerGene` column check on the [[01 Map Reads to Genome Reference]] page gives the same answer.
 
-## Bootstraps
+## Advanced Settings
+### Bootstraps
 `-b` sets the number of bootstrap samples (default **100**). They estimate quantification uncertainty and are needed for sleuth. They are **not** needed for tximport + DESeq2. Use `-b 0` to skip them, which makes the run faster and the output files smaller.
 
-## Automatic Resource Sizing
+### Automatic Resource Sizing
 The script reads your FASTA, counts bases, and works out the following:
 
 | Quantity | How it is estimated |
