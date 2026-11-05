@@ -1,7 +1,7 @@
 ## Interpreting Your MultiQC Results
 
 ### Copy the MultiQC HTML file to your local computer
-You can use FileZilla to copy the MultiQC Report (multiqc_report.html) to your local computer in order to view it. 
+You can use FileZilla to copy the MultiQC Report (`multiqc_report.html`) to your local computer in order to view it. 
 
 
 If you would prefer to copy the file using the terminal, you can use the following approach:
