@@ -82,7 +82,8 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
 ```
 Three jobs are submitted: the index build, the quantification array (which waits for the index), and a summary job.
 
-> [!IMPORTANT] Where the index is saved, and reusing it
+> [!IMPORTANT]
+> Where the index is saved, and reusing it
 > The index is a single file saved **next to your transcriptome FASTA** as `<fasta_name>.kallisto.idx`. For the example above, that is `.../Trinity.kallisto.idx`.
 >
 > **You only need to build the index once per transcriptome.** The script prints the index location when it submits the build. For every later run on the same transcriptome, either:
@@ -100,10 +101,12 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     --strand rf
 ```
 
-> [!TIP] Re-running after failures
+> [!TIP] 
+> Re-running after failures
 > Samples that already have a finished `<sample>_kallisto/abundance.tsv` are skipped. If some samples fail, run the same command again and only the missing ones are processed. A sample appears under its final name only when kallisto has finished it, so a killed job never leaves a half-finished result behind.
 
-> [!WARNING] Don't launch the same command twice while the index is still building
+> [!WARNING]
+> Don't launch the same command twice while the index is still building
 > The script only detects a *finished* index, so a second launch would submit a second build. Wait for the index job to finish (`squeue -u $USER`) before re-running.
 
 ### Strandedness
@@ -135,7 +138,8 @@ The script reads your FASTA, counts bases, and works out the following:
 - Quantification jobs have a 12 h limit.
 - Override any of these with `-m`, `-p`, `--index-mem`, `--index-time`, or `--index-partition`. The banner shows what was chosen and whether it was automatic.
 
-> [!note] These are estimates
+> [!NOTE] 
+>These are estimates
 > They are rules of thumb that have not been calibrated on large assemblies. After a real run, compare actual use with what was requested:
 > ```bash
 > sacct -j <index_jobid> --format=JobID,State,Elapsed,MaxRSS,ReqMem
