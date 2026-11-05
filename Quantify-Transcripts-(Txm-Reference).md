@@ -1,46 +1,32 @@
 > [[←|02 Trim Adapters & QC]] If you haven't trimmed your reads yet, you may need to [[go back a step|02 Trim Adapters & QC]]. If you don't yet have the `transcriptomes` conda env, see [[01 Transcriptomics Setup]].
 >
-> If you have a genome and annotation, see [[01 Map Reads to Genome Reference]].
+> If you have a genome and annotation, see [[01 Map Reads to Genome Reference]]. To check alignment-based mapping rates against a *de novo* transcriptome, see [[<<Map to Transcriptome (STAR) page>>]].
 
-## Map Reads to a *de novo* Transcriptome
-In this step, you will map your trimmed paired-end reads to a transcriptome FASTA (for example, from Trinity) with STAR. The script does the whole job in one command:
+## Quantify Reads with kallisto
+In this step, you will quantify your trimmed paired-end reads against a transcriptome FASTA (for example, from Trinity) with kallisto. The script does the whole job in one command:
 
-1. Builds the STAR index from your transcriptome FASTA (skipped if a valid index already exists)
-2. Maps every sample in your input directory (one SLURM array task per sample)
-3. Summarizes mapping rates and emails you when it finishes
+1. Builds the kallisto index from your transcriptome FASTA (skipped if a valid index already exists)
+2. Quantifies every sample in your input directory (one SLURM array task per sample)
+3. Summarizes pseudoalignment rates and emails you when it finishes
 
-> [!WARNING] 
-> This is for **diagnostics**, _not quantification_
-> Use this to check **mapping rates** and **multi-mapping**, or to compare references. It does **not** produce gene counts (no `--quantMode GeneCounts`, since that needs a genome GTF). For counts to use in DESeq2, use [[<<kallisto quantification page>>]].
+> [!NOTE]
+> This step produces **transcript-level abundance estimates** (`abundance.tsv` / `abundance.h5`) that you can import into R with tximport for DESeq2. kallisto does not produce BAM files. If you want alignments or STAR-style mapping diagnostics, see [[<<Map to Transcriptome (STAR) page>>]].
+
+> [!WARNING]
+> kallisto's pseudoalignment can show **lower mapping rates than Salmon** on fragmented or non-model *de novo* assemblies. If your rates look low, run [[<<Salmon page>>]] on the same reads and compare before drawing conclusions. See [[#Interpreting the pseudoalignment rate]].
 
 The pipeline script referenced here will process all the files in an input directory. For bare-bones commands you can run yourself, see [[<<Manual Workflow (Mapping)>>]].
 
-## Why this is different from mapping to a genome
-Transcriptome indices behave differently from genome indices, and the script accounts for it:
-
-- **Every transcript is its own contig.** A Trinity assembly can have hundreds of thousands of contigs. STAR pads each contig, so memory use is much larger than the sequence length suggests. The script sets `genomeChrBinNbits` from the average transcript length to keep this under control.
-- **No splicing.** Transcripts are already spliced, so the script sets `--alignIntronMax 1`.
-- **Relaxed filters.** Transcriptome references are often fragmented or cross-species, so the script uses looser settings than the genome mode (see the table below).
-- **Big indices.** Memory is estimated from your transcriptome, and anything over 250 GB is sent to the `highmem` partition automatically.
-
-| Setting | This script | STAR default |
-|---|---|---|
-| `--alignIntronMax` | 1 | 0 (determined by genome bins) |
-| `--outFilterMatchNminOverLread` | 0.4 | 0.66 |
-| `--outFilterScoreMinOverLread` | 0.4 | 0.66 |
-| `--outFilterMultimapNmax` | 50 | 10 |
-| `--winAnchorMultimapNmax` | 100 | 50 |
-| `--seedSearchStartLmax` | 30 | 50 |
-
-> [!WARNING] 
-> Don't compare mapping rates across genome and transcriptome modes
-> A read counts as mapped here at 40% aligned, versus 66% in the genome mode, so the percentages are not directly comparable. Compare transcriptome vs. transcriptome, or genome vs. genome.
+> [!WARNING]
+> Run with `bash`, not `sbatch`
+> `run_kallisto.sh` is a launcher. Run it with `bash` on a login node. It submits its own SLURM jobs.
 
 ## Before You Start
 You will need:
-- **Trimmed paired-end reads** in one directory (see [[<<Trimming page>>]]). Subdirectories are ignored.
-- **A transcriptome FASTA**, **uncompressed**, with **unique contig names**. STAR uses the name up to the first space, and the script stops with an error if it finds a duplicate.
+- **Trimmed paired-end reads** in one directory (see [[02 Trim Adapters & QC]]). Subdirectories are ignored.
+- **A transcriptome FASTA** (plain or `.gz`) with **unique transcript names**. kallisto uses the header up to the first space as the transcript ID, and the script stops with an error if it finds a duplicate.
 - **Write access** to the folder containing the FASTA, because the index is saved there by default. If you can't write there, use `-x` to choose another location.
+- **Your library's strandedness** (see [[#Strandedness]]).
 
 ### Supported read file names
 R1/R2 pairs are auto-detected. Supported naming conventions (also `.fq.gz`):
@@ -49,145 +35,171 @@ R1/R2 pairs are auto-detected. Supported naming conventions (also `.fq.gz`):
 - `*_1.fastq.gz` / `*_2.fastq.gz`
 - `*_R1_*_val_1.fq.gz` / `*_R2_*_val_2.fq.gz` (TrimGalore output)
 
-The sample name is the R1 file name with the R1 suffix removed. All outputs are named `<sample>_*`.
+The sample name is the R1 file name with the R1 suffix removed. Each sample's results go in `<sample>_kallisto/`.
 
 ## Script Usage
 ```less
-Usage: bash run_star_txm.sh -f fastq_dir -o output_dir (-r transcriptome.fa | -x star_index_dir) [options]
+Usage: bash run_kallisto.sh -f fastq_dir -o output_dir (-r transcriptome.fa | -x kallisto.idx) [options]
 
 Required:
   -f  Paired-end FASTQ directory
   -o  Output directory
 
 Reference (provide the FASTA to build an index OR an existing index):
-  -r  Transcriptome FASTA (uncompressed). Builds the index if no valid one
-      exists. Saved next to the FASTA as <fasta_name>_STAR_index (reused next time).
-  -x  STAR index directory. Reused if valid; if it does not exist and -r is
-      given, the index is built there.
+  -r  Transcriptome FASTA (.gz ok). Builds the index if no valid one exists.
+      Saved next to the FASTA as <fasta_name>.kallisto.idx (reused next time).
+  -x  kallisto index FILE (.idx). Reused if valid; if it does not exist and -r
+      is given, the index is built there.
 
 Optional:
-  -t  Threads per alignment job                     (default: 16)
-  -m  Memory per alignment job                      (default: auto from index size)
-  -p  SLURM partition for alignment                 (default: auto; highmem if > 250 GB)
-  --index-threads N      Threads for index build    (default: 12; 20 on highmem)
+  -b  Bootstrap samples                             (default: 100; 0 to skip)
+  --strand STR           Library strandedness: none, rf, fr   (default: none)
+                         rf = --rf-stranded (first read reverse, dUTP/Illumina stranded kits)
+                         fr = --fr-stranded (first read forward)
+  -t  Threads per quant job                         (default: 8)
+  -m  Memory per quant job                          (default: auto from index size)
+  -p  SLURM partition for quantification            (default: auto; highmem if > 250 GB)
   --index-mem STR        Memory for index build     (default: auto from FASTA size)
-  --index-time STR       Time limit for index build (default: 04:00:00; 08:00:00 on highmem)
+  --index-time STR       Time limit for index build (default: 02:00:00; 08:00:00 if > 500 Mb)
   --index-partition STR  Partition for index build  (default: auto)
   --dry-run              Show what would be submitted, then exit
   --no-email             Suppress email notification
               Default: email sent automatically if ~/.forward is set
 ```
 
-## First Run: Build the Index and Map
-Preview the plan first. `--dry-run` prints the memory, CPUs, partition, and index location the script chose, and submits nothing:
+## First Run: Build the Index and Quantify
+Preview the plan first. `--dry-run` prints the memory, partition, strandedness, and index location the script chose, and submits nothing:
 ```bash
-bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_star_txm.sh \
+bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     -f /path/to/trimmed_reads \
-    -o /path/to/star_txm_output \
+    -o /path/to/kallisto_output \
     -r /path/to/transcriptome.fasta \
+    --strand rf \
     --dry-run
 ```
-Check the **Index**, **Build**, **Memory/task**, and **Partition** lines. If they look reasonable, run the same command again without `--dry-run`.
+Check the **Index**, **Build**, **Strandedness**, **Memory/task**, and **Partition** lines. If they look right, run the same command again without `--dry-run`.
 
 ### Example
 ```bash
-bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_star_txm.sh \
+bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     -f /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/00_fastq/trimmed \
-    -o /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/02_star_txm \
-    -r /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/<<assembly>>/Trinity.fasta
+    -o /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/03_kallisto \
+    -r /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/<<assembly>>/Trinity.fasta \
+    --strand rf
 ```
-Three jobs are submitted: the index build, the alignment array (which waits for the index), and a summary job.
+Three jobs are submitted: the index build, the quantification array (which waits for the index), and a summary job.
 
 > [!important] Where the index is saved, and reusing it
-> The index is saved **next to your transcriptome FASTA** as `<fasta_name>_STAR_index/`. For the example above, that is `.../Trinity_STAR_index/`.
+> The index is a single file saved **next to your transcriptome FASTA** as `<fasta_name>.kallisto.idx`. For the example above, that is `.../Trinity.kallisto.idx`.
 >
 > **You only need to build the index once per transcriptome.** The script prints the index location when it submits the build. For every later run on the same transcriptome, either:
 > - run the same command again (the existing index is detected and reused), or
 > - point to the index directly with `-x`, as shown below.
+>
+> Build logs are in a `logs/` folder next to the index.
 
 ## Later Runs: Reuse an Existing Index
 ```bash
-bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_star_txm.sh \
+bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     -f /path/to/trimmed_reads \
-    -o /path/to/new_star_txm_output \
-    -x /path/to/transcriptome_STAR_index
+    -o /path/to/new_kallisto_output \
+    -x /path/to/transcriptome.kallisto.idx \
+    --strand rf
 ```
 
 > [!tip] Re-running after failures
-> Samples whose BAM already exists in the output directory are skipped. If some samples fail, run the same command again and only the missing ones are processed.
+> Samples that already have a finished `<sample>_kallisto/abundance.tsv` are skipped. If some samples fail, run the same command again and only the missing ones are processed. A sample appears under its final name only when kallisto has finished it, so a killed job never leaves a half-finished result behind.
 
 > [!warning] Don't launch the same command twice while the index is still building
-> The script only detects a *finished* index, so a second launch would submit a second build into the same directory. Wait for the index job to finish (`squeue -u $USER`) before re-running.
+> The script only detects a *finished* index, so a second launch would submit a second build. Wait for the index job to finish (`squeue -u $USER`) before re-running.
+
+## Strandedness
+kallisto does not detect strandedness for you. The wrong setting will quietly lose or misassign counts, so check before you run.
+
+| `--strand` | Meaning | Typical library |
+|---|---|---|
+| `none` (default) | Unstranded | Unstranded kits |
+| `rf` | `--rf-stranded`, first read reverse | dUTP / Illumina stranded kits (very common) |
+| `fr` | `--fr-stranded`, first read forward | Less common |
+
+If you don't know your library type, check with the Salmon `-l A` automatic setting, which reports the inferred type in `lib_format_counts.json`. If you also have a genome, the `ReadsPerGene` column check on the [[01 Map Reads to Genome Reference]] page gives the same answer.
+
+## Bootstraps
+`-b` sets the number of bootstrap samples (default **100**). They estimate quantification uncertainty and are needed for sleuth. They are **not** needed for tximport + DESeq2. Use `-b 0` to skip them, which makes the run faster and the output files smaller.
 
 ## Automatic Resource Sizing
-The script reads your FASTA, counts bases and contigs, and works out the following:
+The script reads your FASTA, counts bases, and works out the following:
 
 | Quantity | How it is estimated |
 |---|---|
-| `genomeChrBinNbits` | `min(18, log2(max(average contig length, 150)))` |
-| Padded index length | bases + contigs × 2^binbits / 2 |
-| Index build memory | padded length × 10 bytes × 1.5 safety + 2 GB (minimum 16G) |
-| Alignment memory | 1.5 × index size + 8 GB (minimum 16G). Measured if the index exists, estimated from the FASTA if not |
+| Index build memory | bases × ~30 bytes × 2 safety + 2 GB (minimum 16G), 1 CPU |
+| Index build time | 2 h, or 8 h for transcriptomes over 500 Mb |
+| Quantification memory | 2 × index file size + 8 GB (minimum 16G). Measured if the index exists, estimated from the FASTA if not |
 | Partition | `highmem` if the estimate is over **250 GB**, otherwise `short` |
 
-- On `highmem`, jobs are limited to **20 CPUs**. Higher `-t` or `--index-threads` values are reduced automatically, and the script tells you.
-- Build jobs get 12 CPUs and 4 h on `short`, or 20 CPUs and 8 h on `highmem`. Alignment jobs have an 8 h limit.
-- STAR's `limitGenomeGenerateRAM` is set to 85% of the build job's memory. If the memory is too small, STAR stops within a minute and prints the minimum it needs, so you can rerun with `--index-mem`.
-- Override any of these with `-m`, `-p`, `--index-mem`, `--index-threads`, `--index-time`, or `--index-partition`. The banner shows what was chosen and whether it was automatic.
+- On `highmem`, jobs are limited to **20 CPUs**. A higher `-t` is reduced automatically, and the script tells you.
+- Quantification jobs have a 12 h limit.
+- Override any of these with `-m`, `-p`, `--index-mem`, `--index-time`, or `--index-partition`. The banner shows what was chosen and whether it was automatic.
 
 > [!note] These are estimates
-> They are based on STAR's rule of thumb of about 10 bytes of RAM per padded base. After a large build, compare actual use with what was requested:
+> They are rules of thumb that have not been calibrated on large assemblies. After a real run, compare actual use with what was requested:
 > ```bash
 > sacct -j <index_jobid> --format=JobID,State,Elapsed,MaxRSS,ReqMem
+> seff <array_jobid>_1
 > ```
-> The script prints this command when it submits a build. If a job runs out of memory or requests far too much, tell the pipeline maintainer.
+> The script prints the first command when it submits a build. If a job runs out of memory or requests far too much, tell the pipeline maintainer.
 
 ## Outputs
-Per sample, in the output directory:
+Per sample, in `<output_dir>/<sample>_kallisto/`:
 
 | File | Description |
 |---|---|
-| `<sample>_Aligned.sortedByCoord.out.bam` (+ `.bai`) | Alignments to the transcriptome (each transcript is a "chromosome") |
-| `<sample>_Log.final.out` | Mapping statistics (**Uniquely mapped reads %**, **% of reads mapped to multiple loci**) |
-| `logs/` | Launcher, array, index, and summary logs |
+| `abundance.tsv` | Plain-text estimates: `target_id`, `length`, `eff_length`, `est_counts`, `tpm` |
+| `abundance.h5` | The same estimates plus bootstraps (HDF5) |
+| `run_info.json` | Run summary, including `n_processed` and `n_pseudoaligned` |
 
-There is no `ReadsPerGene` file. A `<sample>_SJ.out.tab` file is also written, but it isn't meaningful here because splicing is disabled.
-
-The index build writes its own log to `<index_dir>/logs/`. A successful build ends with `Index OK`.
-
-### Per-transcript hit counts
-To get a quick count of reads per transcript from a BAM:
-```bash
-samtools idxstats sample_Aligned.sortedByCoord.out.bam > sample_idxstats.txt
-```
-Columns are: transcript name, length, mapped reads, unmapped reads. These are raw alignment counts with multi-mappers included, so use them for diagnostics only.
+Also in the output directory: `logs/` with the launcher, array, index, and summary logs.
 
 ### Monitoring
 ```bash
-squeue -u $USER                                  # job status
-tail -f /path/to/star_txm_output/logs/run_star_txm_*.log
-cat /path/to/star_txm_output/logs/star_summary_*.out   # after it finishes
+squeue -u $USER                                   # job status
+tail -f /path/to/kallisto_output/logs/run_kallisto_*.log
+cat /path/to/kallisto_output/logs/kallisto_summary_*.out   # after it finishes
 ```
-If `~/.forward` is set, you get an email when the index is built and when mapping finishes (or fails). Use `--no-email` to turn this off.
+If `~/.forward` is set, you get an email when the index is built and when quantification finishes (or fails). Use `--no-email` to turn this off.
 
-## Interpreting Mapping Rates
-- A high **multi-mapping** percentage is normal for *de novo* assemblies. Trinity reports many isoforms of the same gene, so reads match several contigs.
-- Because the filters are relaxed, a high overall mapping rate does not on its own mean the assembly is good. Look at unique and multi-mapped percentages together.
-- To compare assemblies or references, run each one the same way and compare results across the same samples.
+## Using the Output in DESeq2
+Import the per-sample results with tximport. You need a **transcript-to-gene map** (`tx2gene`) with two columns, transcript ID and gene ID. If your assembly came from Trinity, it provides one: `Trinity.fasta.gene_trans_map` (gene first, transcript second, so swap the columns). See [[<<tx2gene page>>]].
 
-> [!note] Disk space
-> Sorted BAMs are large. If you only need mapping statistics, keep the `*_Log.final.out` files and delete the BAMs. Run large jobs from scratch space.
+```r
+library(tximport)
+samples <- c("sampleA", "sampleB", "sampleC")
+files <- file.path("03_kallisto", paste0(samples, "_kallisto"), "abundance.h5")
+names(files) <- samples
+
+txi <- tximport(files, type = "kallisto", tx2gene = tx2gene)
+# then: DESeqDataSetFromTximport(txi, colData = coldata, design = ~ condition)
+```
+`abundance.h5` needs the `rhdf5` package. If you'd rather not install it, point `files` at `abundance.tsv` instead; tximport reads both.
+
+## Interpreting the pseudoalignment rate
+The summary reports `pseudoalign_rate`, the fraction of reads kallisto could assign to at least one transcript.
+
+- **Low rates (for example below ~50%)** are common with fragmented or non-model assemblies. kallisto needs long exact k-mer matches (k = 31), so indels, truncated transcripts, and divergence all lower the rate.
+- **Reads can have nowhere to map.** If your samples contain material from another organism that isn't in the reference, such as algal food or symbionts in an animal sample, those reads will not align. Adding those transcriptomes to the reference can raise the rate.
+- **Compare with Salmon** on the same reads before deciding the assembly is the problem. Salmon's selective alignment is generally more tolerant.
+- **Compare rates across samples.** One sample far below the rest usually points to a sample-prep problem or contamination.
 
 ## Troubleshooting
 | Message / symptom | Fix |
 |---|---|
 | `Provide a reference` | Give `-r` (to build) or `-x` (existing index). |
-| `No usable STAR index at ...` | The index doesn't exist yet. Add `-r transcriptome.fa` to build it. |
-| `Duplicate contig name in ...` | STAR needs unique names (up to the first space). Rename or deduplicate the headers. |
-| `STAR needs an uncompressed FASTA` | `gunzip` the FASTA first. |
-| `Cannot create the index in ... (not writable)` | You can't write next to the FASTA. Use `-x /your/path/STAR_index`. |
-| Index job fails and says `limitGenomeGenerateRAM` is too small | Rerun with `--index-mem` at or above the value STAR prints. |
-| Index job `OUT_OF_MEMORY` in `sacct` | Rerun with a larger `--index-mem`. Above 250G, the script switches to `highmem`. |
-| Array job `CANCELLED` right after the index job fails | Expected. The alignment is cancelled when the index build fails. Read `<index_dir>/logs/*.log`. |
-| Alignment task `OUT_OF_MEMORY` | Rerun with a larger `-m`. Finished samples are skipped. |
-| Alignment job pending for a long time on `highmem` | `highmem` is a shared, limited partition. Check `squeue -u $USER -o "%i %j %T %r"` for the reason. |
+| `No usable kallisto index at ...` | The index doesn't exist yet. Add `-r transcriptome.fa` to build it. |
+| `-x must be a kallisto index FILE` | kallisto's index is a single `.idx` file, not a directory. |
+| `Duplicate transcript name in ...` | Transcript IDs must be unique (up to the first space). Rename or deduplicate the headers. |
+| `Cannot create the index in ... (not writable)` | You can't write next to the FASTA. Use `-x /your/path/name.kallisto.idx`. |
+| Index job `OUT_OF_MEMORY` in `sacct` | Rerun with a larger `--index-mem`. |
+| Array job `CANCELLED` right after the index job fails | Expected. The quantification is cancelled when the index build fails. Read the build log in the `logs/` folder next to the index. |
+| Quantification task `OUT_OF_MEMORY` | Rerun with a larger `-m`. Finished samples are skipped. |
+| Very low pseudoalignment rate | See [[#Interpreting the pseudoalignment rate]]. Check `--strand` and compare with Salmon. |
+| `*_kallisto.tmp` folders left in the output | A task was killed mid-run. They are ignored and cleaned up when you re-run. |
