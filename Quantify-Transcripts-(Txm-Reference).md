@@ -1,6 +1,6 @@
 > [[←|02 Trim Adapters & QC]] If you haven't trimmed your reads yet, you may need to [[go back a step|02 Trim Adapters & QC]]. If you don't yet have the `transcriptomes` conda env, see [[01 Transcriptomics Setup]].
->
-> If you have a genome and annotation, see [[01 Map Reads to Genome Reference]]. To check alignment-based mapping rates against a *de novo* transcriptome, see [[<<Map to Transcriptome (STAR) page>>]].
+
+> If you have a genome and annotation, see [[Map Reads to Genome Reference]]. To check alignment-based mapping rates against a *de novo* transcriptome, see [[STAR Txm Reference]].
 
 ## Quantify Reads with kallisto
 In this step, you will quantify your trimmed paired-end reads against a transcriptome FASTA (for example, from Trinity) with kallisto. The script does the whole job in one command:
