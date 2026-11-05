@@ -8,7 +8,7 @@ Abundances from RNA-seq can be used as a proxy for relative levels of transcript
 
 ## Introduction to the programs
 We typically use four programs for this purpose, depending on the application:
-1. **STAR** (**S**pliced **T**ranscript **A**lignment to a **R**eference): is designed to map reads to a reference **genome** in a **spice-aware** manner. One of the major challenges of RNA-seq is that mature RNAs are composed of exons that may be separated by long introns in a genomic reference. Therefore, the aligner must be able to cross an exon-exon junction to properly align a mature RNA to a genomic reference. STAR is often considered a gold standard in this regard, and is the aligner underlying programs like CellRanger. 
+1. **STAR** (**S**pliced **T**ranscript **A**lignment to a **R**eference): is designed to map reads to a reference **genome** in a **splice-aware** manner. One of the major challenges of RNA-seq is that mature RNAs are composed of exons that may be separated by long introns in a genomic reference. Therefore, the aligner must be able to cross an exon-exon junction to properly align a mature RNA to a genomic reference. STAR is often considered a gold standard in this regard, and is the aligner underlying programs like CellRanger. 
 
 2. **Bowtie**: a family of aligners that include **Bowtie 1** (an ungapped aligner) and **Bowtie 2** (a gapped aligner). It uses compact reference-indexing that makes it very efficient. Bowtie is *not splice-aware*. Even though Bowtie 2 supports gaps, it is not the same as STAR's ability to identify introns. However, if a transcript reference with exon junctions is prepared, Bowtie 2 can be used to align RNA-seq data. 
 
