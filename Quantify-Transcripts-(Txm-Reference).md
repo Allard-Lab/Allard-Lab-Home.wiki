@@ -67,7 +67,7 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     -f /path/to/trimmed_reads \
     -o /path/to/kallisto_output \
     -r /path/to/transcriptome.fasta \
-    --strand rf \
+    --strand none \
     --dry-run
 ```
 Check the **Index**, **Build**, **Strandedness**, **Memory/task**, and **Partition** lines. If they look right, run the same command again without `--dry-run`.
@@ -77,8 +77,7 @@ Check the **Index**, **Build**, **Strandedness**, **Memory/task**, and **Partiti
 bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     -f /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/00_fastq/trimmed \
     -o /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/03_kallisto \
-    -r /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/<<assembly>>/Trinity.fasta \
-    --strand rf
+    -r /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/<<assembly>>/Trinity.fasta
 ```
 Three jobs are submitted: the index build, the quantification array (which waits for the index), and a summary job.
 
@@ -97,8 +96,7 @@ Three jobs are submitted: the index build, the quantification array (which waits
 bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
     -f /path/to/trimmed_reads \
     -o /path/to/new_kallisto_output \
-    -x /path/to/transcriptome.kallisto.idx \
-    --strand rf
+    -x /path/to/transcriptome.kallisto.idx
 ```
 
 > [!TIP] 
