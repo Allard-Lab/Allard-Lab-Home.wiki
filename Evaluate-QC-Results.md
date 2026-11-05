@@ -28,6 +28,7 @@ scp {YOUR_USERNAME}@o2.hms.harvard.edu:{PWD}/multiqc_report.html {LOCAL_DESTINAT
 ```
 _Fun Trick_: if you drag and drop a folder from your computer into the terminal window, it will fill in the path to that location. So you just need to add a space after .html and then drag and drop to finish the command
 
+
 ### ✅ **IMPORTANT**
 
 - **Per base/sequence quality scores** - Want consistent, high quality (≥Q30)
