@@ -157,4 +157,106 @@ kraken_out/
 
 ## Filtering Reads
 
-*(Section to be written.)*
+`filter_kraken.slurm` removes reads that Kraken2 assigned to unwanted taxonomic groups and writes cleaned, paired FASTQ files. Like `run_kraken.slurm`, it submits itself as a SLURM array job with **one job per sample**. A summary job then runs after all samples finish.
+
+Run it on the results of **one confidence level at a time**, for example `kraken_out/conf_90`. Kraken2 must have been run first.
+
+### Example
+
+```bash
+# Filter the 90% confidence results using the default exclusion list
+sbatch /n/data1/hms/cellbio/allard/lab/pipelines/kraken/filter_kraken.slurm \
+  -c /path/to/kraken_out/conf_90 \
+  -f /path/to/fastqs
+```
+
+Example with all common options specified:
+```bash
+sbatch /n/data1/hms/cellbio/allard/lab/pipelines/kraken/filter_kraken.slurm \
+  -c /path/to/kraken_out/conf_90 \
+  -f /path/to/fastqs \
+  -o /path/to/kraken_out/filtered_conf_90 \
+  -w /n/scratch/users/${USER:0:1}/${USER} \
+  -x 10239,2157,2,33511,4751,33090 \
+  -m 32G \
+  -T 0-08:00 \
+  -A allard_coa431
+```
+
+### Options
+
+```less
+Usage: sbatch filter_kraken.slurm -c conf_dir -f fastq_dir [options]
+
+Options:
+  -c  DIR      Kraken2 results for ONE confidence level, e.g. kraken_out/conf_90   (required)
+  -f  DIR      Directory containing the FASTQ files                                (required)
+  -o  DIR      Output directory
+                                   (default: <parent of -c>/filtered_<name of -c>,
+                                    e.g. kraken_out/filtered_conf_90)
+  -w  DIR      Scratch/working directory
+                                   (default: /n/scratch/users/<first letter>/<user>)
+  -x  LIST     Comma-separated taxids to exclude
+                                   (default: 10239,2157,2,33511,4751,33090)
+  -m  MEM      Memory per array job                (default: 24G)
+  -A, --account    SLURM account                   (default: allard_coa431)
+  -p, --partition  Partition for the array jobs    (default: short)
+  -T, --time       Time limit per array job        (default: 0-04:00)
+  --no-email   Suppress the completion email
+  -h, --help   Show usage (run with `bash filter_kraken.slurm -h`, not sbatch)
+```
+
+The account, scratch, and email options behave exactly as described for `run_kraken.slurm`. Pass `-A` to `sbatch` *before* the script name if you are not in `allard_coa431`.
+
+### What gets removed
+
+By default, reads classified as any of these groups **or anything beneath them** are removed:
+
+| Taxid | Group |
+|---|---|
+| 10239 | Viruses |
+| 2157 | Archaea |
+| 2 | Bacteria |
+| 33511 | Deuterostomia |
+| 4751 | Fungi |
+| 33090 | Viridiplantae |
+
+These are the same groups that make up the default Elysia database. In practice, filtering with the defaults removes essentially every read Kraken2 could classify and keeps the rest. That means **unclassified reads, plus any reads Kraken2 assigned to a node above these groups** (for example the root or "cellular organisms"). Reads are only removed if they fall *within* an excluded group, not above it.
+
+To remove different groups, give your own taxids with `-x`. You can find taxids in the 5th column of any `*_report.txt` file, or in the NCBI Taxonomy browser. Taxids that are not in the report are reported in the log. This is how you would catch a typo.
+
+**Choosing a confidence level.** Higher confidence thresholds make Kraken2 classify fewer reads. Fewer reads are then removed, and more are kept as unclassified. Lower thresholds remove more reads but are more likely to remove reads that were misclassified. Compare the retained counts across levels before deciding.
+
+### Input requirements
+
+- `-c` must contain, for each sample, both `<sample>_report.txt` and `<sample>_output.txt`. Samples with only a report are skipped with a warning in the coordinator log.
+- `-f` must contain exactly one R1 and one R2 file for each sample, using the same name matching rules as `run_kraken.slurm`. Paired reads are required, because Kraken2 was run with `--paired`.
+- Use the **same FASTQ files** that were given to Kraken2. The read IDs in the Kraken2 output have to match.
+
+### Output
+
+```less
+filtered_conf_90/
+├── <sample>_filtered_R1.fastq.gz
+├── <sample>_filtered_R2.fastq.gz
+├── filter_summary_<timestamp>.txt    # per-sample retained counts
+├── filter_summary_<timestamp>.tsv    # same, as a table
+└── logs/
+    ├── filter_coordinator_<timestamp>_<jobid>.log
+    ├── filter_<timestamp>_<arrayjob>_<task>.log   # one per sample
+    ├── filter_<timestamp>_<arrayjob>_<task>.err
+    ├── filter_summary_<timestamp>_<jobid>.log
+    └── sample_list_<timestamp>.txt
+```
+
+Each sample's log shows the original classification, how many read pairs are in each excluded group, how many pairs were expected to be retained based on the report, and how many were actually written. If those two numbers differ, the log prints a note. This usually means the report, output, and FASTQ files are not from the same Kraken2 run.
+
+**Reruns:** a sample is skipped if both of its filtered files already exist. To redo a sample, delete its `_filtered_R1.fastq.gz` and `_filtered_R2.fastq.gz`. You can also resubmit the same command to run only the samples that failed. If you change `-x` and want to redo everything, use a new `-o` directory.
+
+### Troubleshooting
+
+- **Nothing happened or the job disappeared:** look for `filter_kraken_ERROR_<jobid>.log` in the directory you submitted from.
+- **"No sample with both \*_report.txt and \*_output.txt":** `-c` should point to a single confidence folder such as `kraken_out/conf_90`, not to `kraken_out`.
+- **"Multiple R1/R2 files match" / "No R1/R2 FASTQ file found":** see the FASTQ detection rules in the Kraken2 section above.
+- **Out of memory or time limit:** increase `-m` or `-T` and resubmit. Completed samples are skipped.
+- **Sample marked FAILED in the summary:** check that sample's `.log` and `.err` in `logs/`.
