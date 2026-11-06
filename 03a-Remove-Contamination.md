@@ -67,7 +67,7 @@ sbatch /n/data1/hms/cellbio/allard/lab/pipelines/kraken/run_kraken.slurm -f .
 # ----------------
 
 # example of command with all options specified:
-sbatch /n/data1/hms/cellbio/allard/lab/pipelines/kraken/run_kraken.sh \
+sbatch /n/data1/hms/cellbio/allard/lab/pipelines/kraken/run_kraken.slurm \
 -f /n/data1/hms/cellbio/allard/lab/elissa/Azenta_Jun2026/00_fastq/subornata \
 -s /n/data1/hms/cellbio/allard/lab/elissa/Azenta_Jun2026/00_fastq/subornata/sample_list.txt \
 -d /n/data1/hms/cellbio/allard/lab/databases/kraken/elysia_kraken_db \
