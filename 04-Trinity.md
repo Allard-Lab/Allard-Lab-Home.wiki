@@ -107,114 +107,92 @@ A vanilla run using the Trinity in the `transcriptomes` env. Results are written
 ```bash
 #!/bin/bash
 #SBATCH --job-name=Trinity_assembly
-#SBATCH --output=trinity_%j.out
-#SBATCH --error=trinity_%j.err
+#SBATCH --output=logs/trinity_%j.out
+#SBATCH --error=logs/trinity_%j.err
 #SBATCH --cpus-per-task=20
 #SBATCH --mem=225G
 #SBATCH --time=5-00:00:00
 #SBATCH --partition=medium
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=YOUR_EMAIL@hms.harvard.edu
-##SBATCH --account=YOUR_ACCOUNT      # uncomment/edit only if your lab requires it
 
-# ============================ EDIT THESE ======================================
-TRIM_DIR="/path/to/trimmed_fastq"      # directory with trimmed reads
-SAMPLE_LIST="sample_list.txt"          # one sample name per line
-OUT_DIR="trinity_assembly"             # must contain 'trinity' in its name (Trinity requirement)
-R1_SUFFIX="_R1_001_val_1.fq.gz"        # filename = <sample><R1_SUFFIX>
-R2_SUFFIX="_R2_001_val_2.fq.gz"        # filename = <sample><R2_SUFFIX>
-NORM_COV=""                            # e.g. 50 to set --normalize_max_read_cov; empty = Trinity default (200)
-# ==============================================================================
+# NOTE: run `mkdir -p logs` BEFORE sbatch, or the job fails without a log.
 
+# Load Trinity
 source ~/miniconda3/etc/profile.d/conda.sh
-conda activate transcriptomes || { echo "ERROR: cannot activate conda env 'transcriptomes'"; exit 1; }
+conda activate transcriptomes
 
-# Resources from Slurm (so `sbatch --mem=...` overrides work)
-THREADS="${SLURM_CPUS_PER_TASK:-20}"
-if [[ -n "${SLURM_MEM_PER_NODE:-}" ]]; then
-    MEM_MB="$SLURM_MEM_PER_NODE"
-elif [[ -n "${SLURM_MEM_PER_CPU:-}" ]]; then
-    MEM_MB=$(( SLURM_MEM_PER_CPU * THREADS ))
-else
-    MEM_MB=$(( 225 * 1024 ))
-fi
-(( MEM_MB > 0 )) || MEM_MB=$(( 225 * 1024 ))
-MAX_MEM_GB=$(( MEM_MB * 90 / 100 / 1024 ))
-(( MAX_MEM_GB >= 1 )) || MAX_MEM_GB=1
+TRIM_DIR="/path/to/trimmed"
+OUT_DIR="Trinity_assembly"
+SAMPLE_LIST="sample_list.txt"
+THREADS=20
+MAX_MEMORY="225G"
 
-[[ -d "$TRIM_DIR" ]]    || { echo "ERROR: TRIM_DIR not found: $TRIM_DIR"; exit 1; }
-[[ -f "$SAMPLE_LIST" ]] || { echo "ERROR: SAMPLE_LIST not found: $SAMPLE_LIST"; exit 1; }
-
-mkdir -p "$OUT_DIR" && OUT_DIR=$(cd "$OUT_DIR" && pwd) || exit 1
+mkdir -p ${OUT_DIR}
 
 echo "Starting Trinity assembly"
-echo "Date:       $(date)"
-echo "CPUs:       ${THREADS}"
-echo "Memory:     Trinity --max_memory ${MAX_MEM_GB}G (Slurm: ${MEM_MB} MB)"
-echo "Output dir: ${OUT_DIR}"
+echo "Date: $(date)"
+echo "CPUs: ${THREADS}"
+echo "Memory: ${MAX_MEMORY}"
 
-# Read sample list: strip CR, trim whitespace, drop blank/comment lines
-mapfile -t SAMPLES < <(tr -d '\r' < "$SAMPLE_LIST" \
-    | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' \
-    | grep -v -e '^$' -e '^#')
+# Build comma-separated lists of left and right reads
+LEFT_READS=""
+RIGHT_READS=""
 
-LEFT_ARR=(); RIGHT_ARR=(); MISSING=0
-for SAMPLE in "${SAMPLES[@]}"; do
-    R1="${TRIM_DIR}/${SAMPLE}${R1_SUFFIX}"
-    R2="${TRIM_DIR}/${SAMPLE}${R2_SUFFIX}"
-    if [[ -f "$R1" && -f "$R2" ]]; then
-        LEFT_ARR+=("$R1"); RIGHT_ARR+=("$R2")
+# tr strips Windows line endings; the "|| [[ -n ... ]]" keeps the last line
+# even if the file has no trailing newline
+while read -r SAMPLE || [[ -n "$SAMPLE" ]]; do
+    [[ -z "$SAMPLE" ]] && continue
+
+    R1="${TRIM_DIR}/${SAMPLE}_R1_001_val_1.fq.gz"
+    R2="${TRIM_DIR}/${SAMPLE}_R2_001_val_2.fq.gz"
+
+    if [[ -f "$R1" ]] && [[ -f "$R2" ]]; then
+        if [[ -z "$LEFT_READS" ]]; then
+            LEFT_READS="$R1"
+            RIGHT_READS="$R2"
+        else
+            LEFT_READS="${LEFT_READS},${R1}"
+            RIGHT_READS="${RIGHT_READS},${R2}"
+        fi
         echo "Added: ${SAMPLE}"
     else
-        echo "ERROR: missing files for '${SAMPLE}':"
-        echo "  expected $R1"
-        echo "  expected $R2"
-        MISSING=$((MISSING + 1))
+        echo "WARNING: Missing files for ${SAMPLE}"
     fi
-done
+done < <(tr -d '\r' < ${SAMPLE_LIST})
 
-if (( ${#LEFT_ARR[@]} == 0 )); then
-    echo "ERROR: no read pairs found. Check TRIM_DIR, SAMPLE_LIST and the suffix settings."
-    exit 1
-fi
-if (( MISSING > 0 )); then
-    echo "ERROR: ${MISSING} sample(s) missing input files; refusing to assemble a partial dataset."
+# Stop here if no reads were found
+if [[ -z "$LEFT_READS" ]]; then
+    echo "ERROR: No read pairs found. Check TRIM_DIR, SAMPLE_LIST, and filenames."
     exit 1
 fi
 
-LEFT_READS=$(IFS=,; echo "${LEFT_ARR[*]}")
-RIGHT_READS=$(IFS=,; echo "${RIGHT_ARR[*]}")
 echo ""
-echo "Total samples: ${#LEFT_ARR[@]}"
+echo "Total samples: $(echo $LEFT_READS | tr ',' '\n' | wc -l)"
 echo ""
 
-TRINITY_ARGS=(--seqType fq --left "$LEFT_READS" --right "$RIGHT_READS"
-              --CPU "$THREADS" --max_memory "${MAX_MEM_GB}G" --output "$OUT_DIR")
-[[ -n "$NORM_COV" ]] && TRINITY_ARGS+=(--normalize_max_read_cov "$NORM_COV")
+# Run Trinity - high quality with normalization
+Trinity --seqType fq \
+        --left ${LEFT_READS} \
+        --right ${RIGHT_READS} \
+        --CPU ${THREADS} \
+        --max_memory ${MAX_MEMORY} \
+        --output ${OUT_DIR} \
+        --normalize_max_read_cov 50 \
+        --full_cleanup \
+    || { echo "ERROR: Trinity failed"; exit 1; }
 
-# No --full_cleanup: it deletes the output directory and leaves the results as
-# <OUT_DIR>.Trinity.fasta. Without it, re-running this script resumes from checkpoints.
-Trinity "${TRINITY_ARGS[@]}"
-TRINITY_EXIT=$?
+echo ""
+echo "Trinity assembly complete"
+echo "Date: $(date)"
+# --full_cleanup removes ${OUT_DIR} and leaves the result next to it
+echo "Final assembly: ${OUT_DIR}.Trinity.fasta"
 
-if (( TRINITY_EXIT != 0 )); then
+# Assembly stats
+if [[ -f "${OUT_DIR}.Trinity.fasta" ]]; then
     echo ""
-    echo "ERROR: Trinity failed with exit code ${TRINITY_EXIT}. Date: $(date)"
-    exit "$TRINITY_EXIT"
+    echo "Total transcripts: $(grep -c ">" ${OUT_DIR}.Trinity.fasta)"
 fi
-
-echo ""
-echo "Trinity assembly complete. Date: $(date)"
-echo "Final assembly: ${OUT_DIR}/Trinity.fasta"
-echo "Total transcripts: $(grep -c '>' "${OUT_DIR}/Trinity.fasta")"
-
-# TrinityStats.pl: on PATH if available, else next to the Trinity executable
-STATS=$(command -v TrinityStats.pl)
-if [[ -z "$STATS" ]]; then
-    STATS="$(dirname "$(readlink -f "$(command -v Trinity)")")/util/TrinityStats.pl"
-fi
-"$STATS" "${OUT_DIR}/Trinity.fasta" || echo "WARNING: TrinityStats.pl failed (the assembly itself is fine)."
-
 ```
 
 1. Copy `trinity_basic_sbatch.slurm` (script above) to your project directory.
