@@ -195,7 +195,7 @@ if [[ -f "${OUT_DIR}.Trinity.fasta" ]]; then
 fi
 ```
 
-1. Copy `trinity_basic_sbatch.slurm` (script above) to your project directory.
+1. Copy `basic_trinity_sbatch.slurm` (script above) to your project directory.
 2. Edit the **EDIT THESE** block at the top: reads directory, sample list, and the exact filename suffixes (`R1_SUFFIX`/`R2_SUFFIX`; the defaults are for Trim Galore output `_R1_001_val_1.fq.gz`). Also edit `--mail-user` (and `--account` if your lab requires it).
 3. The sample list is the same format as above, but the names are used literally: the script looks for `<TRIM_DIR>/<sample><R1_SUFFIX>`. Whole file names are not needed, only the part before the suffix.
 
