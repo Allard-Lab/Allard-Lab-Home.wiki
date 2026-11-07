@@ -195,17 +195,16 @@ if [[ -f "${OUT_DIR}.Trinity.fasta" ]]; then
 fi
 ```
 
-1. Copy `basic_trinity_sbatch.slurm` (script above) to your project directory.
-2. Edit the **EDIT THESE** block at the top: reads directory, sample list, and the exact filename suffixes (`R1_SUFFIX`/`R2_SUFFIX`; the defaults are for Trim Galore output `_R1_001_val_1.fq.gz`). Also edit `--mail-user` (and `--account` if your lab requires it).
-3. The sample list is the same format as above, but the names are used literally: the script looks for `<TRIM_DIR>/<sample><R1_SUFFIX>`. Whole file names are not needed, only the part before the suffix.
-
+And run:
 ```bash
-sbatch trinity_simple.sh
+mkdir -p logs                  # needed before sbatch (for the #SBATCH --output path)
+sbatch trinity.sh
 
-squeue -u $USER                    # watch the job
-tail -f trinity_<jobid>.out        # follow progress
+squeue -u $USER                # keep an eye on it
+tail -f logs/trinity_*.out     # check the log
 
-# when done
-less trinity_assembly/Trinity.fasta
+# when done (output is Trinity_assembly.Trinity.fasta, not inside a folder)
+TrinityStats.pl Trinity_assembly.Trinity.fasta
 ```
+
 The script stops with an error if no reads are found, if any sample is missing files, or if Trinity fails, so a "complete" message at the end can be trusted. If it times out, resubmit the same script and Trinity resumes from its checkpoints. By default it does **not** use `--full_cleanup` (that flag deletes the output directory and leaves only `<out_dir>.Trinity.fasta`).
