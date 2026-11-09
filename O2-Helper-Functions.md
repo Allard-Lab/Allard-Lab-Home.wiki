@@ -5,8 +5,8 @@ Making these changes will add the following functions to your O2 account:
 - running the command `jobeff` will display a custom table that evaluates all your jobs from this week to help you tweak settings and improve efficiency (so you don't get angry emails)
 - running the command `fairshare` will display your current fairshare allocation (FairShare value of 1=highest priority, 0=lowest)
 - running the command `run_interactive` will start an interactive session with a default of 6GB of memory, 4 cpus, and 12 hours.
-  - You can customize with `run_interactive <TIME> <MEM> <CPUS>`
-  - e.g. `run_interactive 0-02:00 32G 8`
+  - You can customize with `run_interactive <TIME> <CPUS> <MEM>`
+  - e.g. `run_interactive 0-02:00 8 32G`
   - cannot exceed 12 hours, 250gb, 20 cpus. 
 - running the command `count_reads(<FILE>)` will count the number of reads in a FASTA/FASTQ file (will take both uncompressed and .gz)
 - running the command `untar(<FILE>)` will untar or untar and gunzip a file (because it's hard to remember the commands)
