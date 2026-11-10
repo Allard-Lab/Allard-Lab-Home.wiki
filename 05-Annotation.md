@@ -3,7 +3,7 @@ Before you start, you need to have set up your `annot` conda env. Instructions h
 
 If you've already set up your `annot` environment, you're all set!
 
-**What the pipeline does:** it runs BUSCO, TransDecoder (only if you have no protein file), DIAMOND against SwissProt/UniProt and NR, Pfam, SignalP, DeepTMHMM, eggNOG-mapper, TargetP and InterProScan as separate Slurm jobs. A final step merges everything into one annotation table. You launch it once, and it submits and chains all the jobs for you.
+**What the pipeline does:** it runs BUSCO, TransDecoder (only if you have no protein file), DIAMOND against SwissProt/UniProt and NCBI NR, Pfam, SignalP, DeepTMHMM, eggNOG-mapper, TargetP, and InterProScan as separate Slurm jobs. A final step merges everything into one annotation table. You launch it once, and it submits and chains all the jobs for you.
 
 ## 1. Config file
 Copy the template and edit it for your project:
@@ -84,6 +84,7 @@ The launcher is safe to run again at any time. It reads the run's saved state an
 - leaves **finished** steps alone,
 - leaves steps that are **currently running or pending** alone,
 - submits only what is missing or failed.
+- After re-running a step, check that the final table was rebuilt. The pipeline normally re-runs `combine_annotations` for you; if it isn't in the job list, add it: `--steps eggnog,combine_annotations`.
 
 So after fixing a problem you just run the same command again. You choose what to run with these options:
 
@@ -93,7 +94,7 @@ So after fixing a problem you just run the same command again. You choose what t
 | Run only some steps | `--steps pfam,eggnog` |
 | Start at one step and run everything after it | `--from transdecoder` |
 | Re-run a step that is already complete | `--steps eggnog --force` |
-| Give up on a step for good | `--skip tmhmm` (the step is remembered as skipped, so it is never submitted or waited for, and the final table is built without it) |
+| Give up on a step for good | `--skip tmhmm` or `--skip signalp,tmhmm` (names or step numbers, comma-separated). The step is remembered as skipped, so it is never submitted or waited for, and the final table is built without it |
 | See what would happen without submitting | `--dry-run` |
 | See all options | `--help` |
 
@@ -101,8 +102,8 @@ Step names: `busco`, `transdecoder`, `diamond_uniprot`, `diamond_nr`, `pfam`, `s
 
 **Rules to know:**
 - `--force` re-runs a *finished* step. It will not override a step that is still running. `scancel` the job first if you really want to restart it.
-- Always include `combine_annotations` after re-running any step that feeds the final table. Combine is the only step that builds it, and it re-runs automatically when upstream results change.
-- **If you change an input file** (new protein fasta, fixed sequences), the intermediate files from the earlier run in your scratch folder are stale. In particular, the NR search chunks are cut from the protein file once and reused. After changing the protein file, delete the `diamond_nr` folder in your scratch run directory before re-running the DIAMOND steps with `--force`.
+- You don't need to list `combine_annotations`. Whenever a step is (re)run, the final table is rebuilt automatically after it finishes.
+- **If you change an input file** (new protein fasta, fixed sequences), the intermediate files from the earlier run in your scratch folder are stale. In particular, the NR search chunks are cut from the protein file once and reused. After changing the protein file, delete the entire `diamond_nr` folder in your scratch run directory before re-running the DIAMOND steps with `--force`.
 - **Intermediate files in scratch are deleted after 30 days.** Results in `OUTPUT_DIR` are kept. If you come back to an old run and re-run a step, any scratch files it needs are rebuilt, which can take as long as the original run.
 
 ## Troubleshooting
