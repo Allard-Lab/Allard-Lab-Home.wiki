@@ -44,49 +44,50 @@ Save the list somewhere convenient. I usually put it in the `cleaned_reads` dire
 Trinity normalization is slow, so this is a plain **bash** script that submits a separate Slurm job for every sample.
 
 ```less
-Usage: bash trinity_normalize.sh -f input_dir -s patterns_file -c coverage -o output_dir -w work_dir [-a account]
+Usage: bash trinity_normalize.sh -f input_dir -s patterns_file -c coverage \
+                                 -o output_dir -w work_dir [-a account] [--no-email]
 
 Options:
   -f  Directory containing paired-end FASTQ files             (required)
   -s  File listing sample patterns, one per line              (required)
   -c  Target normalization coverage depth (e.g. 50 or 100)    (required)
-  -o  Output directory (created if absent)                    (required)
-  -w  Working directory (usually scratch)                     (required)
-  -a  Slurm account to charge jobs to      (default: allard_coa431)
+  -o  Output directory for final results (created if absent)  (required)
+  -w  Scratch/working directory for intermediate files        (required)
+      Recommended: /n/scratch/users/${USER:0:1}/${USER}
+  -a  Slurm account to charge all jobs to   (default: allard_coa431)
+  --no-email  Suppress the summary email
+              (default: one email is sent when all jobs finish, if ~/.forward is set)
 
 Patterns file format:
-  One pattern per line. Blank lines and lines starting with # are ignored.
-  All FASTQ files whose names start with a pattern are pooled together.
-  Example:
-    Bp
-    Sp
-    Mp
+  (same as BBNorm)
 
 FASTQ file detection:
-  Files whose names start with <PATTERN> are matched.
-  R1/R2 pairs are auto-detected. Supported naming conventions:
-    *_R1.fastq.gz        / *_R2.fastq.gz
-    *_R1_001.fastq.gz    / *_R2_001.fastq.gz
-    *_val_1.fq.gz        / *_val_2.fq.gz    (TrimGalore output)
-    *_1.fastq.gz         / *_2.fastq.gz
-    (same patterns with .fq.gz extension)
+  (same as BBNorm)
 
 Restart behavior:
   Already-completed patterns are skipped automatically.
   A pattern is complete when both output files exist:
     <output_dir>/<PATTERN>_trinity<COVERAGE>_left.norm.fq
     <output_dir>/<PATTERN>_trinity<COVERAGE>_right.norm.fq
-  Resubmit the same command to resume after a timeout or failure.
+  Resubmit the same command to re-run any patterns that failed or timed out.
+  Unfinished patterns restart from the beginning (they do not resume mid-run).
 
 Output structure (example: pattern=Bp, coverage=100):
   <output_dir>/
-  ├── Bp_trinity100_left.norm.fq
+  ├── Bp_trinity100_left.norm.fq        ← copied from scratch on success
   ├── Bp_trinity100_right.norm.fq
-  ├── Bp_trinity100_working/
   └── logs/
       ├── tnorm_Bp_<TIMESTAMP>_<jobid>.log    ← SLURM job stdout
       ├── tnorm_Bp_<TIMESTAMP>_<jobid>.err    ← SLURM job stderr
-      └── Bp_trinity100.log                   ← Trinity tool output
+      ├── Bp_trinity100.log                   ← Trinity tool output
+      └── tnorm_summary_<TIMESTAMP>_<jobid>.log  ← final summary job
+
+  <work_dir>/tnorm_Bp_<jobid>/                 ← auto-deleted after 30 days
+  └── Bp_trinity100_working/                   ← Trinity's working files
+
+Jobs:
+  One worker job per pattern, plus one small summary job that runs after all
+  workers finish (success or failure) and sends a single email.
 
 Resources per worker job:
   --cpus-per-task=6  --mem=100G  --time=12:00:00  --partition=short
