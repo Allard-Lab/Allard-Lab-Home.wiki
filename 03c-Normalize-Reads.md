@@ -1,13 +1,17 @@
 # Pre-Normalization with BBNorm and Trinity
-This step performs normalization on all replicates of each sample together using two programs: `BBNorm` and `Trinity` (this is the same in-silico normalization that Trinity normally runs when you use it on default settings).
 
-By default, Trinity runs its normalization algorithm at 200x. This means that it will try to reduce all the kmers in the dataset to a **maximum** of 200x coverage and discard the rest. This is quite a conservative setting
+This step normalizes all replicates of each sample together using two programs: `BBNorm` and `Trinity` (this is the same in-silico normalization that Trinity runs by default when you use it for assembly).
+
+Normalization reduces the redundancy of very highly expressed transcripts. Reads are kept or discarded based on the median kmer coverage they fall into, so that deeply covered regions are downsampled to approximately a **maximum** target coverage. Reads from low-coverage regions are kept.
+
+By default, Trinity normalizes to a target of 200x, which is quite conservative.
 
 ## Running the pre-normalization scripts
-These scripts normalize pooled paired-end RNA-seq reads. They are located at: `/n/data1/hms/cellbio/allard/lab/pipelines/normalization`.
+These scripts normalize pooled paired-end RNA-seq reads. They are located at:
+`/n/data1/hms/cellbio/allard/lab/pipelines/normalization`
 
 ### Making the Sample List
-You will need to create a list of samples that will help the script figure out which files to pool. For example, if my input reads look like this (three replicates of two samples):
+Create a list of sample patterns so the script knows which files to pool. For example, if my input reads look like this (three replicates of two samples):
 ```
 Ec1MS1_filtered_R1.fastq.gz  EcWF1_filtered_R1.fastq.gz
 Ec1MS1_filtered_R2.fastq.gz  EcWF1_filtered_R2.fastq.gz
@@ -17,24 +21,30 @@ Ec1MS3_filtered_R1.fastq.gz  EcWF3_filtered_R1.fastq.gz
 Ec1MS3_filtered_R2.fastq.gz  EcWF3_filtered_R2.fastq.gz
 ```
 
-Then my sample list (to_norm.txt) looks like this:
+then my sample list (`to_norm.txt`) looks like this:
 ```
 Ec1MS
 EcWF
 ```
 
-Save your sample list somewhere, I usually save it in the `cleaned_reads` directory. 
+Save the list somewhere convenient. I usually put it in the `cleaned_reads` directory. The same list works for both BBNorm and Trinity.
 
-### Usage & Options
-Use complete working directories. You can copy these from terminal by using the command `pwd` to see the current working directory. 
+> **Patterns are matched as filename prefixes.** `Ec1MS` would also match `Ec1MS10_...`, and `Bp` would match `Bpx_...`. Make sure each pattern only matches the files you want pooled.
 
-#### Trinity Normalization
-The `trinity_normalize.sh` script uses Trinity's insilico_read_normalization.pl via the Singularity container on O2. This script pools replicates from the same sample and normalizes them all together. 
+### General notes
+- Use complete (absolute) paths. You can get the current directory with `pwd`.
+- **Slurm account:** jobs are charged to `allard_coa431` by default. See each script below for how to change it.
+- `-w` should be a scratch directory, usually `/n/scratch/users/${USER:0:1}/${USER}`. Intermediate files are kept there for 30 days and then auto-deleted.
 
-Because trinity's normalization takes a long time to run, this script schedules separate jobs for every sample. 
+---
+
+### Trinity Normalization
+`trinity_normalize.sh` uses Trinity's `insilico_read_normalization.pl` via the Singularity container on O2. It pools replicates from the same sample and normalizes them together.
+
+Trinity normalization is slow, so this is a plain **bash** script that submits a separate Slurm job for every sample.
 
 ```less
-Usage: bash trinity_normalize.sh -f input_dir -s patterns_file -c coverage -o output_dir
+Usage: bash trinity_normalize.sh -f input_dir -s patterns_file -c coverage -o output_dir -w work_dir [-a account]
 
 Options:
   -f  Directory containing paired-end FASTQ files             (required)
@@ -42,6 +52,7 @@ Options:
   -c  Target normalization coverage depth (e.g. 50 or 100)    (required)
   -o  Output directory (created if absent)                    (required)
   -w  Working directory (usually scratch)                     (required)
+  -a  Slurm account to charge jobs to      (default: allard_coa431)
 
 Patterns file format:
   One pattern per line. Blank lines and lines starting with # are ignored.
@@ -81,20 +92,32 @@ Resources per worker job:
   --cpus-per-task=6  --mem=100G  --time=12:00:00  --partition=short
 ```
 
-#### BBNorm Normalization
-The `bbnorm.slurm` script uses the BBNorm script from BBTools to perform read normalization. This script pools replicates from the same sample and normalizes them all together. Unlike the `trinity_normalize.sh` script, BBNorm is fast enough to run sequentially on the short partition, so it is submitted directly with `sbatch` rather than running a bash script. 
+---
+
+### BBNorm Normalization
+`bbnorm.slurm` uses `bbnorm.sh` from BBTools (via Singularity). It pools replicates from the same sample and normalizes them together. BBNorm is fast enough that all samples run one after another inside a **single job**, so you submit the script directly with `sbatch`.
 
 ```less
+Usage: sbatch [--account=ACCOUNT] [--mem=XG] bbnorm.slurm \
+              -f input_dir -s patterns_file -c coverage -o output_dir -w work_dir [--no-email]
 
-Usage: sbatch bbnorm.slurm -f input_dir -s patterns_file -c coverage -o output_dir
+  Dry run (run with bash, NOT sbatch; -w not needed):
+       bash bbnorm.slurm -f input_dir -s patterns_file -c coverage -o output_dir --dry-run
 
 Options:
   -f  Directory containing paired-end FASTQ files             (required)
   -s  File listing sample patterns, one per line              (required)
   -c  Target normalization coverage depth (e.g. 50 or 100)    (required)
-  -o  Output directory (created if absent)                    (required)
-  -w  Working directory (usually scratch)                     (required)
-  --dry-run  Print actions without executing (no SLURM resources needed)
+  -o  Output directory for final results (created if absent)  (required)
+  -w  Scratch/working directory for intermediate files        (required)
+  --dry-run   Print actions without executing; use with bash, not sbatch
+  --no-email  Suppress the email notification
+              (default: an email is sent if ~/.forward is set)
+
+Slurm options (go BEFORE bbnorm.slurm):
+  --account=ACCOUNT   Account to charge   (default: allard_coa431)
+  --mem=XG            Memory              (default: 100G)
+  Anything after bbnorm.slurm is passed to the script, not to sbatch.
 
 Patterns file format:
   One pattern per line. Each pattern is matched as a filename prefix.
@@ -123,33 +146,71 @@ Output structure (example: pattern=Bp, coverage=100):
       ├── bbnorm_<TIMESTAMP>_<jobid>.log   ← full job log
       └── Bp_bbnorm100.log                 ← BBNorm tool output
 
-Resources:
-  --cpus-per-task=20  --mem=250G  --time=12:00:00  --partition=short
-  Override on command line: sbatch --mem=400G bbnorm.slurm -f ...
+  <work_dir>/bbnorm_<TIMESTAMP>_<jobid>/    ← intermediate files; auto-deleted after 30 days
+
+Resources (defaults):
+  --cpus-per-task=16  --mem=100G  --time=12:00:00  --partition=short
+  The Java heap is set to 85% of the Slurm memory allocation.
+  If a job is OOM-killed (exit 137), resubmit with more memory:
+    sbatch --mem=150G /n/data1/hms/cellbio/allard/lab/pipelines/normalization/bbnorm.slurm -f ...
 ```
 
-#### Example:
+> **Note:** with `sbatch`, errors that occur before the log file is created (e.g., a mistyped option or path) are not shown. If a job disappears immediately with no log, run the same command with `bash ... --dry-run` to see the error.
+
+---
+
+## Example
+
 ```bash
-# navigate to working dir (usually dir with input reads)
-/n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads
+# go to the directory with your input reads
+cd /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads
 
-# make a normalization dir for your output
-mkdir normalization
+# make an output directory
+mkdir -p normalized
 
-# BBNorm
-sbatch /n/data1/hms/cellbio/allard/lab/pipelines/normalization/bbnorm.slurm \
--f /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads \
--s /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads/to_norm.txt \
--c 100 \
--o /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads/normalized/bbnorm100
--w /n/scratch/users/${USER:0:1}/${USER}
+PIPE=/n/data1/hms/cellbio/allard/lab/pipelines/normalization
+READS=/n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads
+
+# (optional) test file discovery first. Note: bash, not sbatch
+bash ${PIPE}/bbnorm.slurm \
+    -f ${READS} \
+    -s ${READS}/to_norm.txt \
+    -c 100 \
+    -o ${READS}/normalized/bbnorm100 \
+    --dry-run
 
 # ----------------------------------------------------------------------
-# Trinity
-bash /n/data1/hms/cellbio/allard/lab/pipelines/normalization/trinity_normalize.sh \
--f /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads \
--s /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads/trinity_to_norm.txt \
--c 100 \
--o /n/data1/hms/cellbio/allard/lab/elissa/2025Dec_eclarki_rnaseq/elysia/kraken_out/cleaned_reads/normalized/trinity_norm100
--w /n/scratch/users/${USER:0:1}/${USER}
+# BBNorm (uses account allard_coa431 unless you add --account=...)
+sbatch ${PIPE}/bbnorm.slurm \
+    -f ${READS} \
+    -s ${READS}/to_norm.txt \
+    -c 100 \
+    -o ${READS}/normalized/bbnorm100 \
+    -w /n/scratch/users/${USER:0:1}/${USER}
+
+# BBNorm with a different account
+sbatch --account=other_account ${PIPE}/bbnorm.slurm \
+    -f ${READS} \
+    -s ${READS}/to_norm.txt \
+    -c 100 \
+    -o ${READS}/normalized/bbnorm100 \
+    -w /n/scratch/users/${USER:0:1}/${USER}
+
+# ----------------------------------------------------------------------
+# Trinity (note: bash, not sbatch)
+bash ${PIPE}/trinity_normalize.sh \
+    -f ${READS} \
+    -s ${READS}/to_norm.txt \
+    -c 100 \
+    -o ${READS}/normalized/trinity_norm100 \
+    -w /n/scratch/users/${USER:0:1}/${USER}
+
+# Trinity with a different account
+bash ${PIPE}/trinity_normalize.sh \
+    -f ${READS} \
+    -s ${READS}/to_norm.txt \
+    -c 100 \
+    -o ${READS}/normalized/trinity_norm100 \
+    -w /n/scratch/users/${USER:0:1}/${USER} \
+    -a other_account
 ```
