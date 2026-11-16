@@ -27,6 +27,7 @@
 * [[04 EvidentialGene]]
 * [[05 Annotation]]
     * [[05a Setup (only once)]]
+    * [[05b Interpreting Annotations]]
 
 #### Rescue Assembly
 * [[03c (Rescue) Pre-Normalize Reads]]
