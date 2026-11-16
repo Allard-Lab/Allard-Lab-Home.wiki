@@ -142,6 +142,6 @@ Conclusion: this protein is hamartin (TSC1). Three independent sources agree.
 
 ## Checking that nothing is missing
 - `combined_annotation/combine_status.log`: which steps ran, how many proteins each covered, and any warnings.
-- `combined_annotation/integrity_check.log`: automated checks that each step covered every protein and didn't lose hits. See section 6 of [[Annotating Your Transcriptome on O2]].
+- `combined_annotation/integrity_check.log`: automated checks that each step covered every protein and didn't lose hits. See section 6 of [[05 Annotation]].
 
 A `PARTIAL` tag on the completion email means one of these found a problem. Read them before using the table.
