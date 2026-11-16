@@ -72,7 +72,7 @@ Results that may be included in InterProScan:
 | MobiDB-lite | Intrinsically disordered regions | Additional feature prediction |
 | COILS | Coiled-coil regions | Additional feature prediction |
 
-*** Domain Annotation Columns
+### Domain Annotation Columns
 - **`pfam_domains_all_hits`:** every Pfam domain found, up to E-value 10, **including weak chance hits**, as `Name: description` joined by `|`. It shows no scores, so a chance match looks like a real one.
 - **`interproscan_hits`:** signatures from many databases (see above) as `Database:ID(description)`. Each database's own quality cutoffs apply, so it is more conservative. It also includes predicted features that are not domains: `MobiDBLite` (disorder) and `Coils` (coiled coils).
 - **`interproscan_go_terms`:** Gene Ontology terms mapped from those entries. It is often empty.
