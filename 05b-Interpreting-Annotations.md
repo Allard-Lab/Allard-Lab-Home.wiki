@@ -10,6 +10,10 @@ The final table from this step is located at `OUTPUT_DIR/results/combined_annota
 - **% identity** is how much of the aligned region is identical to the hit. Above ~40% can suggest that function is shared, 25-40% suggests the proteins belong to the same family, but may diverge in their function.
 - **Consider the organism the hit came from.** For example if you are annotating a sea slug, a human protein hit might show low identity whereas the same protein from a snail is likely to show higher identity.
 
+### Potentially Unexpected Behavior
+* DIAMOND only checks the **15k longest proteins with no SwissProt hit** for hits against the full UniProt database. We do this to save time and compute, since the full NR results would be redundant with running every protein that doesn't hit. 
+* In our pipeline, we run Pfam with **no quality cut-off**, which means this column reports **ALL Pfam hits** with E-value up to 10. We do this because the **InterProScan** results also report Pfam with the standard `--cut_ga` setting for the hmmscan step, which uses a Pfam-curated **gathering threshold**, which consists of a **sequence score** (well the whole protein matches the family) and a **domain score** (how well the individual region matches) to evaluate the strength of the hit. GA is conservation, it buys precision at some cost in sensitivity, thus the better Pfam hits will be reported in the InterProScan results column and the Pfam column will list all hits. 
+
 ## Homology searches (DIAMOND)
 DIAMOND is a fast *BLAST-like* search of each protein against a database of known proteins. 
 
@@ -22,12 +26,14 @@ Our annotation pipeline uses DIAMOND to test against **three different databases
 
 Each has `top_hit`, `pident`, `evalue` and `description`. The description includes the species (`OS=` for UniProt, `[brackets]` for NR).
 
-### SwissProt/UniProt (TrEMBL)
+### SwissProt/UniProt (TrEMBL) Databases
 [UniProt](https://www.uniprot.org) is a large collection of protein sequences and information about what those proteins do. SwissProt is the expertly curated component of UniProtKB (produced by the UniProt consortium). It contains hundreds of thousands of protein descriptions, including function, domain structure, subcellular location, post-translational modifications and functionally characterized variants. The other main section, TrEMBL, contains information added mainly through automated methods and not yet fully reviewed by experts. 
 
 Our annotation pipeline looks for hits against SwissProt first. The pipeline records every protein that doesn't get a SwissProt hit, then tests the 15,000 longest ones against the full UniProt database. 
 
-### NR Results
+### NR Database Results
+The "NR" database is a large collection of protein sequences gathered from several sources, including GenBank, RefSeq, and Swiss-Prot. **NR** refers to “**non-redundant**”. In this database, identical protein sequences are combined into one entry, although closely related but non-identical sequences remain separate. Unlike Swiss-Prot, NR is not entirely expert-reviewed: it includes many computationally predicted proteins, so a matching protein’s name or function should be treated as a clue rather than proof.
+
 These results are *similar* to what you might get if you were to BLAST your protein on NCBI using the [BLAST tool](https://blast.ncbi.nlm.nih.gov/Blast.cgi). However, DIAMOND only works on proteins and it is optimized to run quickly and uses a different algorithm than BLAST, so the results will not be the same. DIAMOND has multiple sensitivity settings, and must be run on the highest setting, `ultra-sensitive` to match BLAST's sensitivity.
 
 ### DIAMOND Result Guidelines
@@ -37,17 +43,45 @@ These results are *similar* to what you might get if you were to BLAST your prot
 - **Pay attention to the species in the description.** A distantly related hit might just mean that there are no entries from more closely related organisms. However, if your sample could contain contamination, symbionts, or prey then a distant hit might actually reflect the true organismal origin of the protein. 
 
 ## Domains (Pfam, InterProScan)
-Domains are conserved modules, and they often say more about function than a whole-protein match.
+Protein domains are distinct evolutionary units within proteins. They are often associated with a particular structure or function, such as catalysis or molecular binding. A protein can contain one or several domains, and the same domain can occur in proteins with different overall functions. Identifying a domain therefore provides evidence about a region of a protein, rather than necessarily establishing the function of the entire protein.
 
+[**Pfam**](https://pfam-docs.readthedocs.io/en/latest/pfam-faq.html) is a database of protein families and domains represented by profile hidden Markov models (HMMs)—statistical models built from multiple sequence alignments that capture conserved sequence patterns. Matching a sequence to a Pfam model identifies a region consistent with membership in that family or domain.
+
+[**InterProScan**](https://interpro-documentation.readthedocs.io/en/latest/interproscan.html) is software that searches sequences against predictive models from Pfam and other member databases, linking matches to integrated InterPro annotations where available. Importantly, its results include not only domains but also protein families, repeats, and functional sites; these are distinct annotation types and should not all be interpreted as domains.
+
+Results that may be included in InterProScan:
+
+| Resource or analysis | Main information provided | Notes |
+|---|---|---|
+| Pfam | Protein families, domains, and repeats identified using profile HMMs | Protein-signature database |
+| CDD | Conserved domains and protein families | Protein-signature database |
+| CATH-Gene3D | Evolutionary domain classifications informed by protein structure | Protein-signature database |
+| SUPERFAMILY | Structural domain superfamilies based on the SCOP classification | Protein-signature database |
+| SMART | Modular domains, particularly those involved in signaling and extracellular functions | Protein-signature database |
+| PANTHER | Protein families and functionally related subfamilies | Protein-signature database |
+| PIRSF | Evolutionary families emphasizing full-length protein relationships | Protein-signature database |
+| HAMAP | Expert-curated protein-family models supporting functional annotation | Protein-signature database |
+| NCBIFAM | Curated protein-family HMMs, including TIGRFAMs | Protein-signature database |
+| SFLD | Enzyme classifications linking sequence features to chemical function | Protein-signature database |
+| PRINTS | Protein-family fingerprints comprising combinations of conserved motifs | Protein-signature database |
+| PROSITE patterns | Short, characteristic sequence motifs | Separate analysis from PROSITE profiles |
+| PROSITE profiles | Conserved sequence profiles identifying families, domains, and functional regions | Separate analysis from PROSITE patterns |
+| CATH-FunFam | Functional families within CATH | Listed among InterProScan 6 analyses |
+| PIRSR | Conserved functional residues | Listed among InterProScan 6 analyses |
+| AntiFam | Potentially spurious predicted proteins | Listed among InterProScan 6 analyses |
+| MobiDB-lite | Intrinsically disordered regions | Additional feature prediction |
+| COILS | Coiled-coil regions | Additional feature prediction |
+
+*** Domain Annotation Columns
 - **`pfam_domains_all_hits`:** every Pfam domain found, up to E-value 10, **including weak chance hits**, as `Name: description` joined by `|`. It shows no scores, so a chance match looks like a real one.
-- **`interproscan_hits`:** signatures from several databases (Pfam, SMART, CDD, PANTHER, Gene3D...) as `Database:ID(description)`. Each database's own quality cutoffs apply, so it is more conservative. It also includes predicted features that are not domains: `MobiDBLite` (disorder) and `Coils` (coiled coils).
+- **`interproscan_hits`:** signatures from many databases (see above) as `Database:ID(description)`. Each database's own quality cutoffs apply, so it is more conservative. It also includes predicted features that are not domains: `MobiDBLite` (disorder) and `Coils` (coiled coils).
 - **`interproscan_go_terms`:** Gene Ontology terms mapped from those entries. It is often empty.
 - **`prosite_patterns`, `prosite_profiles`:** short conserved motifs and profiles, such as active sites.
 
-If Pfam and InterProScan both show a domain, believe it. If only the Pfam column shows it, treat it as weak.
+If Pfam and InterProScan both show the same domain, that is good evidence that it is a trustworthy annotation. If only the Pfam column shows it, treat it as weak.
 
 ## Orthology and function (eggNOG-mapper)
-eggNOG places each protein in an orthologous group (genes descended from one ancestral gene) and transfers function from the orthologs. This is usually more precise than from any similar protein.
+eggNOG groups evolutionarily related proteins into orthologous groups. eggNOG-mapper uses these groups to infer functional annotations for query proteins. **Orthologs** are genes related by speciation, whereas **paralogs** arise through gene duplication. By distinguishing these relationships, eggNOG-mapper can transfer annotations from likely orthologs rather than simply from the most similar sequence. This can improve functional predictions, but does not guarantee identical function: orthologs can diverge, and annotation reliability depends on the available evidence.
 
 | Column | Meaning |
 |---|---|
@@ -61,11 +95,13 @@ eggNOG places each protein in an orthologous group (genes descended from one anc
 eggNOG is the best source for GO and KEGG enrichment analyses. The search covers the whole database with no clade restriction.
 
 ## Localization and topology
-These predict where a protein goes, from sequence alone.
+These analyses use amino-acid sequence to predict **protein targeting signals and membrane organization**, rather than directly measuring a protein’s final cellular location.
 
-- **`signalp_prediction`** (SignalP 6): `SP` is a **signal peptide**, so the protein is probably secreted or membrane-inserted. `OTHER` means none was found.
-- **`tmhmm_n_transmembrane`, `tmhmm_topology`:** the number of **transmembrane helices** and which segments are inside, outside or in the membrane. The tool is DeepTMHMM, despite the column name. An empty cell most likely means no helix was predicted.
-- **`targetp_*_prediction`, `*_cs_position`** (TargetP): the targeting signal and its cleavage site. Non-plant model: `SP` (secretory), `mTP` (mitochondrial), `noTP` (no signal). Plant model also gives `cTP` (chloroplast) and `luTP` (thylakoid lumen).
+- **`signalp_prediction` (SignalP 6):** Predicts an N-terminal signal peptide and its type. `SP` indicates a classical, cleavable secretory signal peptide; in eukaryotes, this supports entry into the secretory pathway, **not necessarily secretion outside the cell or membrane insertion**. `OTHER` means no supported signal-peptide class was predicted—not that the protein necessarily remains in the cytosol. SignalP 6 also distinguishes several prokaryotic signal-peptide classes.
+
+- **`tmhmm_n_transmembrane`, `tmhmm_topology` (DeepTMHMM, despite the column names):** Report the number of predicted transmembrane segments and their arrangement relative to the membrane. DeepTMHMM can predict both α-helical and β-barrel membrane proteins, so confirm how the pipeline summarizes these predictions in the count column. **Do not interpret an empty cell as zero** unless the pipeline explicitly documents that convention; it could instead indicate missing or unprocessed output.
+
+- **`targetp_*_prediction`, `*_cs_position` (TargetP):** Predict N-terminal targeting peptides and their cleavage sites—the positions where targeting sequences are expected to be removed. The non-plant model distinguishes `SP` (secretory signal peptide), `mTP` (mitochondrial transit peptide), and `noTP` (no recognized targeting peptide). The plant model additionally distinguishes `cTP` (chloroplast transit peptide) and `luTP` (thylakoid-lumen targeting peptide). **`noTP` does not establish cytosolic localization**; it means that none of the targeting signals assessed by the model was identified.
 
 How to use them:
 - **Use the plant model only for organisms with plastids** (plants, algae, kleptoplastic sea slugs). It is off by default for other animals, and its columns are then empty.
@@ -74,18 +110,21 @@ How to use them:
 - Proteins missing their start (partial proteins) can't show a signal peptide.
 
 ## Completeness (BUSCO)
-BUSCO checks how many genes that nearly every member of a lineage has are present in your transcriptome. It measures the assembly, not individual proteins. Results are in `results/busco/<lineage>_short_summary.txt`.
+
+BUSCO (Benchmarking Universal Single-Copy Orthologs) estimates **gene-content completeness** by searching for conserved genes expected to occur predominantly as single copies within a selected evolutionary lineage. It assesses the transcriptome or predicted protein set as a whole; it does not validate every individual sequence or annotation. In this pipeline, summaries are saved to `results/busco/<lineage>_short_summary.txt`.
 
 | Category | Meaning |
 |---|---|
-| Complete, single-copy | Found once. You want this high. |
-| Complete, duplicated | Found more than once. Isoforms often make this high, which is not a problem on its own. |
-| Fragmented | Only part found |
-| Missing | Not found |
+| Complete, single-copy (S) | One match meets the expected score and length criteria for the marker. |
+| Complete, duplicated (D) | Multiple complete matches are detected. These may reflect transcript isoforms, assembly redundancy, or genuine gene duplication. |
+| Fragmented (F) | A qualifying match is detected, but its aligned length is shorter than expected. |
+| Missing (M) | No qualifying match is detected; this does not necessarily mean the gene is biologically absent. |
 
-- Eukaryota is the broadest lineage. Metazoa and Mollusca are more specific and more demanding.
-- Expect low scores for lineages that don't match your organism, such as Chlorophyta in an animal. A real Chlorophyta signal means algal sequences from prey or symbionts.
-- Low completeness can mean your tissue didn't express some genes.
+**Total completeness is C = S + D.** High completeness is desirable, but duplication must be interpreted in context: retaining multiple transcript isoforms can increase D without indicating a poor assembly.
+
+- **Choose an appropriate lineage.** Eukaryota is broader than Metazoa or Mollusca. More specific datasets generally provide a more informative assessment for the corresponding organism, rather than simply being “more demanding.” Scores from different lineage datasets are not directly interchangeable.
+- **Off-lineage matches are not proof of contamination.** Matches to a Chlorophyta dataset in an animal transcriptome can arise from conserved genes shared across eukaryotes. Inferring algal prey, symbionts, or contamination requires independent taxonomic evidence.
+- **Transcriptome completeness depends on expression.** Missing markers may reflect tissue-, stage-, or condition-specific expression, insufficient sequencing, incomplete assembly, or errors in protein prediction—not necessarily missing genomic genes.
 
 ## Worked example
 One row from a *Berghia* transcriptome (`Bs_0000008`):
