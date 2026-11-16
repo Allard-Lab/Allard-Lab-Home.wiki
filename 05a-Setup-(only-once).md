@@ -29,6 +29,8 @@ Once your next run completes, remove the old one with `conda env remove -n annot
 ## 2. Set up DeepTMHMM and SignalP
 ### DeepTMHMM
 These two programs require manual installation where each program is installed in exactly the right order to set up the conda environments correctly.
+
+Although this is one code block, it is best to run it line by line
 ```bash
 # navigate to the DeepTMHMM Dir
 cd /n/data1/hms/cellbio/allard/lab/programs/DeepTMHMM-Academic-License-v1.0
@@ -59,6 +61,7 @@ ls -lh /tmp/deeptmhmm_test/out/
 ```
 
 ### SignalP
+Although this is one code block, it is best to run it line by line
 ```bash
 # reset conda to base env
 conda activate
@@ -91,6 +94,7 @@ echo -e ">test\nMKLVQSLLFLLLASSAVA" > /tmp/signalp_test/test.faa
 signalp6 --fastafile /tmp/signalp_test/test.faa --organism eukarya --output_dir /tmp/signalp_test/out --mode fast --format txt
 cat /tmp/signalp_test/out/prediction_results.txt
 
+cd ~
 rm -rf /tmp/signalp-6-package-build /tmp/signalp_test /tmp/requirements_no_torch_numpy.txt
 ```
 
