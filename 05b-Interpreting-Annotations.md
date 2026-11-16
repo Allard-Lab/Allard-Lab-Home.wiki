@@ -1,5 +1,5 @@
 # Annotation Outputs Explained
-What each part of the annotation pipeline tells you, and how much to trust it. For how to run the pipeline, see [[Annotating Your Transcriptome on O2]].
+What each part of the annotation pipeline tells you, and how much to trust it. For how to run the pipeline, see [[05 Annotation]].
 
 The final table is `OUTPUT_DIR/results/combined_annotation/<SPECIES>_annotation.tsv`. It has one row per protein, with one group of columns per tool. Each tool's raw output is in `OUTPUT_DIR/results/<tool>/`.
 
