@@ -3,7 +3,7 @@
 > 
 > → If you have already ran EvidentialGene, then you are done! 
 
-> **First time?** Set up the `evigene` conda environment before running anything: [[Setting up the EvidentialGene Environment]].
+> **First time?** Set up the `evigene` conda environment before running anything: [[04a EvidentialGene Setup]].
 
 ## Running Assemblers
 The `launch_parallel_assemblies.sh` script submits separate SLURM jobs for each assembler × sample group. 
