@@ -67,8 +67,8 @@ conda activate
 conda create -n signalp python=3.9 -y
 conda activate signalp
 
-conda install "numpy<2.0" -y
-conda install pytorch torchvision cpuonly -c pytorch -y
+conda install "numpy<2.0" "mkl<2024.1" -y
+conda install pytorch torchvision cpuonly "mkl<2024.1" -c pytorch -y
 
 cd /n/data1/hms/cellbio/allard/lab/programs/signalp6_fast/signalp-6-package
 
