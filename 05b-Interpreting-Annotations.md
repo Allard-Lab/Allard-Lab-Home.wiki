@@ -11,7 +11,9 @@ The final table from this step is located at `OUTPUT_DIR/results/combined_annota
 - **Consider the organism the hit came from.** For example if you are annotating a sea slug, a human protein hit might show low identity whereas the same protein from a snail is likely to show higher identity.
 
 ## Homology searches (DIAMOND)
-DIAMOND is a fast BLAST-like search of each protein against a database of known proteins.
+DIAMOND is a fast *BLAST-like* search of each protein against a database of known proteins. 
+
+Our annotation pipeline uses DIAMOND to test against **three different databases.**
 
 | Columns | Database | Meaning |
 |---|---|---|
@@ -20,10 +22,19 @@ DIAMOND is a fast BLAST-like search of each protein against a database of known 
 
 Each has `top_hit`, `pident`, `evalue` and `description`. The description includes the species (`OS=` for UniProt, `[brackets]` for NR).
 
-- **SwissProt hits are the most trustworthy.** Entries are manually reviewed. UniProt (TrEMBL) is unreviewed. It is only searched for the longest 15,000 proteins with no SwissProt hit, so a missing UniProt hit means little.
+### SwissProt/UniProt (TrEMBL)
+[UniProt](https://www.uniprot.org) is a large collection of protein sequences and information about what those proteins do. SwissProt is the expertly curated component of UniProtKB (produced by the UniProt consortium). It contains hundreds of thousands of protein descriptions, including function, domain structure, subcellular location, post-translational modifications and functionally characterized variants. The other main section, TrEMBL, contains information added mainly through automated methods and not yet fully reviewed by experts. 
+
+Our annotation pipeline looks for hits against SwissProt first. The pipeline records every protein that doesn't get a SwissProt hit, then tests the 15,000 longest ones against the full UniProt database. 
+
+### NR Results
+These results are *similar* to what you might get if you were to BLAST your protein on NCBI using the [BLAST tool](https://blast.ncbi.nlm.nih.gov/Blast.cgi). However, DIAMOND only works on proteins and it is optimized to run quickly and uses a different algorithm than BLAST, so the results will not be the same. DIAMOND has multiple sensitivity settings, and must be run on the highest setting, `ultra-sensitive` to match BLAST's sensitivity.
+
+### DIAMOND Result Guidelines
+- **SwissProt hits are generally the most trustworthy.** Because these proteins are manually curated and their functions are known, these might be considered more "useful" annotations, with the caveat that most of them come from well-studied organisms. 
+    * Because the pipeline only searches UniProt for the longest 15,000 proteins with no SwissProt hit, a missing UniProt hit means little.
 - **NR finds the most hits, but its names are the least reliable.** Many are "hypothetical" or "uncharacterized". Use NR to see that a protein is similar to something, and SwissProt to say what it is.
-- **Check the species in the description.** NR can match the wrong organism, which matters if your sample could contain contamination, symbionts or prey.
-- An NR hit with no SwissProt hit is usually a real protein of unknown function.
+- **Pay attention to the species in the description.** A distantly related hit might just mean that there are no entries from more closely related organisms. However, if your sample could contain contamination, symbionts, or prey then a distant hit might actually reflect the true organismal origin of the protein. 
 
 ## Domains (Pfam, InterProScan)
 Domains are conserved modules, and they often say more about function than a whole-protein match.
