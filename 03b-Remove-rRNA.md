@@ -10,11 +10,6 @@ The script is written for **SortMeRNA 7.0.0**. Older versions (e.g. 4.3.x) may c
 # return to base (deactivates any active conda environment)
 conda activate
 
-# if you already have an env named sortmerna, check its version first:
-#   conda list -n sortmerna sortmerna
-# if it is not 7.0.0, delete it and start fresh:
-conda env remove -n sortmerna
-
 # create a new env with SortMeRNA 7.0.0
 conda create -n sortmerna --override-channels -c conda-forge -c bioconda sortmerna=7.0.0 python=3.12
 
