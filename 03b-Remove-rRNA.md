@@ -15,7 +15,7 @@ conda create sortmerna
 conda activate sortmerna
 
 #install program and dependencies
-conda install sortmerna
+conda install -n sortmerna -c conda-forge -c bioconda sortmerna=7.0.0
 
 # clear conda envs again
 conda activate
