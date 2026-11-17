@@ -1,10 +1,16 @@
 # Pre-Normalization with BBNorm and Trinity
+This step normalizes all replicates of each sample together using two programs: `BBNorm` (from BBTools) and `Trinity`'s in-silico normalization (`insilico_read_normalization.pl`, the same normalization Trinity runs by default when you use it for assembly).
 
-This step normalizes all replicates of each sample together using two programs: `BBNorm` and `Trinity` (this is the same in-silico normalization that Trinity runs by default when you use it for assembly).
+Both programs do the same basic thing. They count k-mers across all of the pooled reads, estimate how deeply each read is covered (using its typical, or median, k-mer depth), and then keep or discard whole reads so that deeply covered regions are downsampled to approximately a **maximum** target coverage. This reduces the redundancy of very highly expressed transcripts, which makes assembly faster and less memory-hungry. The target is set with `-c`. By default, Trinity normalizes to 200x, which is quite conservative.
 
-Normalization reduces the redundancy of very highly expressed transcripts. Reads are kept or discarded based on the median kmer coverage they fall into, so that deeply covered regions are downsampled to approximately a **maximum** target coverage. Reads from low-coverage regions are kept.
+**The two programs treat low-coverage reads differently.**
 
-By default, Trinity normalizes to a target of 200x, which is quite conservative.
+- **Trinity** only removes reads from *over*-covered regions. Its minimum coverage is 0, so it does not discard reads for being low-coverage. In my test it kept about 62% of reads.
+- **BBNorm** can also discard reads from *low*-coverage regions, which it treats as probable errors. In my test on a small, shallow dataset (10,000 read pairs), BBNorm kept only about 8% of reads, which is far fewer than Trinity kept from the same input. The cause is likely BBNorm's default minimum-depth setting.
+
+Normalizing the same reads with both programs at the same target can therefore give quite different results. In particular, **BBNorm may remove rare, low-abundance transcripts**, which are often what the higher depth is meant to capture. This effect is strongest on shallow data and should be smaller on deeply sequenced libraries, but I recommend not assuming it. Check how many reads each program kept (the BBNorm job summary reports read counts, and the Trinity summary job reports counts per sample), and compare them before choosing which output to carry forward.
+
+Other practical differences: BBNorm is fast and writes gzipped output. Trinity is slower and writes **uncompressed** `.norm.fq` files, which are much larger.
 
 ## Running the pre-normalization scripts
 These scripts normalize pooled paired-end RNA-seq reads. They are located at:
