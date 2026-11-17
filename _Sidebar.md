@@ -24,6 +24,7 @@
 * [[03b Remove rRNA]]
 * [[03c Normalize Reads]]
 * [[04 Trinity]]
+    * [[Assessing Library Type]]
 * [[04 EvidentialGene]]
 * [[05 Annotation]]
     * [[05a Setup (only once)]]
