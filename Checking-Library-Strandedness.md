@@ -1,4 +1,3 @@
-# Checking Library Strandedness with Salmon
 Before assembling, it helps to know whether your RNA-seq libraries are **stranded** (the reads keep track of which strand of the original RNA they came from) or **unstranded**. The kit name in a paper often doesn't settle this. For example, "Illumina TruSeq" covers both the unstranded and the stranded kits.
 
 `check_strandedness.sh` infers the library type from the data itself. It takes the first N read pairs of each sample, quantifies them with `salmon quant -l A` (Salmon's automatic library-type detection) against a reference whose transcript orientation is known, and counts how many fragments align in each orientation. It then reports the matching `-S` setting for `trinity_assembly.slurm`.
