@@ -1,7 +1,7 @@
 # Running EvidentialGene
 > [[←|Workflow Overview]] If you are not finished with **optional** rRNA removal, cleaning, or pre-normalization steps [[go back to the Workflow Overview| Workflow Overview]].
 > 
-> → If you have already ran EvidentialGene, then you are done! 
+> → If you have already ran EvidentialGene, then you are done! You can move on to [[05 Functional Annotation]].
 
 > **First time?** Set up the `evigene` conda environment before running anything: [[04a EvidentialGene Setup]].
 
