@@ -27,14 +27,20 @@
 * [[03c Normalize Reads]]
 * [[04 Trinity]]
 * [[04 EvidentialGene]]
-* [[05 Annotation]]
+* [[05 Functional Annotation]]
     * [[05a Setup (only once)]]
-    * [[05b Interpreting Annotations]]
+    * [[05b Interpreting Functional Annotations]]
 
 #### Rescue Assembly
 * [[03c (Rescue) Pre-Normalize Reads]]
 * [[04a (Rescue) EvidentialGene ]]
 * [[04b (Rescue) Assembly]]
+
+### Augmenting Genome with Txm Data
+* [[UTR Extension]]
+    * [[Organelle Genome Annotation]]
+* [[Hybrid Genome-Txm Assembly]]
+    * [[Manual Txm Promotion]]
 
 ### Single-Cell Transcriptomics
 * [[Getting Started with scRNAseq]]
