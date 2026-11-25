@@ -3,7 +3,7 @@ Before you start, you need to have set up your `annot` conda env. Instructions h
 
 If you've already set up your `annot` environment, you're all set!
 
-**What the pipeline does:** it runs BUSCO, TransDecoder (only if you have no protein file), DIAMOND against SwissProt/UniProt and NCBI NR, Pfam, SignalP, DeepTMHMM, eggNOG-mapper, TargetP, and InterProScan as separate Slurm jobs. A final step merges everything into one annotation table and checks the results for problems. You launch it once, and it submits and chains all the jobs for you. For what each annotation means, see [[05b Interpreting Annotations]].
+**What the pipeline does:** it runs BUSCO, TransDecoder (only if you have no protein file), DIAMOND against SwissProt/UniProt and NCBI NR, Pfam, SignalP, DeepTMHMM, eggNOG-mapper, TargetP, and InterProScan as separate Slurm jobs. A final step merges everything into one annotation table and checks the results for problems. You launch it once, and it submits and chains all the jobs for you. For what each annotation means, see [[05b Interpreting Functional Annotations]].
 
 ## 1. Config file
 Copy the template and edit it for your project:
