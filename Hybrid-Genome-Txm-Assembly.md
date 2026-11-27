@@ -163,7 +163,7 @@ Mitochondrial genes can overlap by a few bases (ATP8/ATP6, ND4L/ND4 in vertebrat
 - `10_contam_screen.sh` runs the contamination screen on a finished transcriptome.
 - `11_lane_table.sh`, `12_lane_support.sh` and `13_lane_census.sh` trace contamination to sequencing lanes, from kraken2 read-level output.
 
-## Appendix: manual work on priCar2 (optional; delete if you don't want it public)
+## Appendix: manual work on priCar2
 For priCar2 we went beyond the pipeline's own gene selection: merges of fragmented genes, de novo transcripts with no same-strand gene, single-exon spans of loci found only in a second reference, and a hand-built mitochondrial model. These lived in stand-alone scripts, not pipeline steps, and they depended on a comparison to a second reference and on hand-picked thresholds. They added classes that `make_readme.py` now lists (`protein_guided_new`, `shams_locus_span`, `manual_chrM_annot`, `prot_guided_manual_promotion`).
 
 The in-pipeline route to loci that fail only because of one bad intron is `MAX_BAD_INTRONS`.
