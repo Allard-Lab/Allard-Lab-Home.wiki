@@ -9,13 +9,24 @@ The pipeline uses a **de novo transcriptome**, **bulk RNA-seq** and (optionally)
 
 It sits between two runs of the UTR pipeline (`annotate_UTRs`):
 
+```mermaid
+flowchart TD
+    A["Genome + bulk RNA-seq + single-cell reads"] --> B["UTR pipeline"]
+    B --> C["Base annotation GTF"]
+    B --> D["Junction files + stranded BAMs"]
+    C --> E["HYBRID PIPELINE"]
+    D --> E
+    F["De novo transcriptome"] --> E
+    E --> G["Hybrid reference (genome + GTF)"]
+    G --> H["UTR pipeline again"]
+    H --> I["cellranger mkref"]
 ```
-genome + RNA-seq --> UTR pipeline --> base annotation --\
-                                                         +--> HYBRID PIPELINE --> hybrid reference
-de novo transcriptome --------------------------------/                              |
-                                                                                      v
-                                                              UTR pipeline again --> Cell Ranger mkref
-```
+
+In words:
+
+1. The **UTR pipeline** makes the base annotation, the junction files and the stranded single-cell BAMs.
+2. The **hybrid pipeline** takes those plus the de novo transcriptome and writes the hybrid reference.
+3. The hybrid reference goes through the **UTR pipeline again**, and `cellranger mkref` is built from that output.
 
 The hybrid pipeline reads the UTR pipeline's **output** as its base annotation and re-uses its junction files and single-cell BAMs. The hybrid reference is then usually run through the UTR pipeline again before the index is built.
 
