@@ -4,7 +4,7 @@ This pipeline adds UTRs to an existing genome annotation using bulk RNA-seq and,
 It is general-use and config-driven. You give it a genome, an annotation, and reads, and fill in one config file. Nothing is hard-coded to a species.
 
 Location: `/n/data1/hms/cellbio/allard/lab/pipelines/build_reference/annotate_UTRs`
-See also: **UTR Annotation Pipeline: How To Use It** (the companion page).
+See also: [[UTR Extension Pipeline Usage]].
 
 ## What goes in and what comes out
 
