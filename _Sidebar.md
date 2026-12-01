@@ -41,7 +41,7 @@
     * [[UTR Extension Pipeline Usage]]
     * [[Organelle Genome Annotation]]
 * [[Hybrid Genome-Txm Assembly]]
-    * [[Hybrid Genome-Txm Pipeline Usage]]
+    * [[Hybrid Genome Txm Pipeline Usage]]
     * [[Manual Txm Promotion]]
 
 ### Single-Cell Transcriptomics
