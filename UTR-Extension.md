@@ -4,7 +4,7 @@ This pipeline adds UTRs to an existing genome annotation using bulk RNA-seq and,
 It is general-use and config-driven. You give it a genome, an annotation, and reads, and fill in one config file. Nothing is hard-coded to a species.
 
 Location: `/n/data1/hms/cellbio/allard/lab/pipelines/build_reference/annotate_UTRs`
-Companion page: **UTR Annotation Pipeline: How To Use It**.
+Companion page: [[UTR Annotation Pipeline Usage]].
 
 > **Stage numbers changed.** Stages are now numbered in run order (see the table below). Older notes, checklist entries and logs from runs before the renumbering use the old numbers (for example the old stage 9 `apply_policy` is now stage 14, and the old stage 17 `sc_scan` is now stage 10). Configs need the line `STAGE_NUMBERING="v2"`; the launcher refuses any config without it.
 
