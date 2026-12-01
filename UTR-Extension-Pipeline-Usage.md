@@ -1,5 +1,5 @@
 ## UTR Annotation Pipeline: How To Use It
-This page is the practical guide. For what each stage does and why, see [[UTR Extension Pipeline]].
+This page is the practical guide. For what each stage does and why, see [[UTR Extension]].
 
 The pipeline is at `/n/data1/hms/cellbio/allard/lab/pipelines/build_reference/annotate_UTRs`.
 
