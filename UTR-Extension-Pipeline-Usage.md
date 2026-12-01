@@ -1,6 +1,6 @@
-This page is the practical guide. For what each stage does and why, see **UTR Extension Pipeline**.
-
 ## UTR Annotation Pipeline: How To Use It
+This page is the practical guide. For what each stage does and why, see **UTR Annotation Pipeline: How It Works**.
+
 The pipeline is at `/n/data1/hms/cellbio/allard/lab/pipelines/build_reference/annotate_UTRs`.
 
 ```less
@@ -50,16 +50,22 @@ Tab-separated, with a header, one row per library:
 ```less
 sample_id  assay      layout  strandedness  fastq_1  fastq_2  bam  minimap2_preset
 fin-1      short_rna  paired  unstranded    /path/fin-1_R1.fq.gz  /path/fin-1_R2.fq.gz  NA  NA
+fin-2      short_rna  paired  rf            /path/fin-2_R1.fq.gz  /path/fin-2_R2.fq.gz  NA  NA
 ```
 
-`assay` is `short_rna` or `long_rna`. Strandedness must be given for every library (`unstranded`, `rf`, `fr` for short reads) and **cannot be guessed from file names**.
+`assay` is `short_rna` or `long_rna`. Strandedness must be given for every library (`unstranded`, `rf`, `fr` for short reads) and **cannot be guessed from file names**. If you do not know the kit, `unstranded` is the safe label. With `RNA_CHECK="skip"`, a short-read library that does not look like RNA stays in the table but is skipped at stage 2 (see "Check that your libraries are RNA" below).
 
 You can leave `SAMPLES_TSV=""` and set `SHORT_READS_DIR` (and optionally `LONG_READS_DIR`) instead. The launcher then writes `samples.generated.tsv` from the file names, prints it, and stops. Check the pairing and sample IDs, then rerun the **same command with `--accept-samples`**. To change anything, copy the generated table, edit it, and point `SAMPLES_TSV` at the copy.
 
 > **If `SAMPLES_TSV` is set, `SHORT_READS_DIR` and `LONG_READS_DIR` must still be empty or existing folders.** The launcher checks them even when it does not use them. If your reads moved, set them to `""`.
 
 ### The single-cell table
-Tab-separated, **no header**: `library_id<TAB>R2.fastq.gz[,R2b.fastq.gz,...]`. Leave `SC_SAMPLES_TSV=""` to skip the single-cell stages (6, 9, 10). Without them there is no 3' single-cell evidence, and the pipeline relies on bulk evidence alone.
+Tab-separated, **no header**: `library_id<TAB>R2.fastq.gz[,R2b.fastq.gz,...]`. Leave `SC_SAMPLES_TSV=""` to skip the single-cell stages (6, 9, 10). Without them there is no 3' single-cell evidence, and the pipeline relies on bulk evidence alone. The RNA check does not look at single-cell libraries.
+
+### Check that your libraries are RNA
+Before aligning each short-read library in full, stage 2 aligns its first 1,000,000 reads and counts splices per read. Real RNA is spliced; DNA is not. A library below `RNA_MIN_SPLICES_PER_READ` (0.02) is skipped when `RNA_CHECK="skip"`: no full alignment, no assembly, and it is left out of the merge. This exists because one of the 37 Elysia bulk libraries was DNA-seq. How it works and what it does not cover: see the How It Works page.
+
+After the run, read `final/<project>.rna_check.tsv`. Every library you expected to be RNA should say `pass`. The per-library rows in `<OUTPUT_DIR>/manifest/rna_check/` hold the library ID, reads checked, splices counted, splices per read, the minimum, and the verdict (`pass` or `skipped_not_rna` seen so far). If a real RNA library is skipped, set `RNA_CHECK="warn"` or lower `RNA_MIN_SPLICES_PER_READ` in your config and rerun. The rerun logic was tested with stub tools, not on a full run.
 
 ---
 
@@ -88,8 +94,8 @@ Every option in the template has a comment. The launcher stops and names any set
 | `SHORT_STRANDEDNESS`, `LONG_STRANDEDNESS` | Used only when the table is generated |
 | `STAR_SJDB_OVERHANG` | Read length minus 1 (149 for 150 bp reads) |
 | `EXT_5P_ENABLED` | `yes`/`no`. 5' extension uses bulk evidence only. |
-| `EXT_BOUND_RULE`, `EXT_GENE_BUFFER_BP` | `stop_at_gene`; the lab's runs use 50 |
-| `EXT_CAP_MODE`, `EXT_CAP_3P_BP`, `EXT_CAP_5P_BP` | The lab's runs use `fixed`, 10000, 0. **The template default is no cap.** |
+| `EXT_BOUND_RULE`, `EXT_GENE_BUFFER_BP` | `stop_at_gene`; the Elysia run used 50 |
+| `EXT_CAP_MODE`, `EXT_CAP_3P_BP`, `EXT_CAP_5P_BP` | The Elysia run used `fixed`, 10000, 0. **The template default is no cap.** |
 | `EXT_MIN_ASSEMBLIES` | Assemblies that must support an end (2) |
 | `SC_MAX_READS`, `SC_THRESHOLD`, `SC_SCAN_MAX_BP`, `SC_DEPTH_GRID` | Single-cell scan. `SC_THRESHOLD` must be one of `SC_DEPTH_GRID`. |
 | `EXT_SUSPECT_ACTION`, `EXT_SUSPECT_MIN_BP`, `EXT_SUSPECT_FALLBACK` | Runaway handling. Keep `EXT_CAP_3P_BP` at or above `EXT_SUSPECT_MIN_BP`. |
@@ -100,10 +106,12 @@ Every option in the template has a comment. The launcher stops and names any set
 | `S00_…` to `S19_…` | Partition, time, memory, CPUs for each stage (numbers are the new stage numbers) |
 | `ORGANELLE_FASTA`, `ORGANELLE_GTF`, `ORGANELLE_CONTIGS` | Organelle options (empty = off) |
 | `EXTEND_ONLY_TRANSCRIPTS` | Restricted pass (empty = off) |
+| `RNA_CHECK` | `skip` (leave a library that does not look like RNA out of the whole run), `warn` (record the verdict but keep it) or `off`. The template sets `skip`. Unlike other settings, a config that lacks it is accepted and the check is off. |
+| `RNA_MIN_SPLICES_PER_READ`, `RNA_CHECK_READS` | 0.02 and 1000000 (template values) |
 
 > **Single-cell thresholds are summed read depths over all libraries at the `SC_MAX_READS` cap.** They are **not** normalised. Changing the cap or the number of libraries changes what a given value means.
 
-**Resources.** O2 `short` allows 12 hours. The launcher refuses requests above the per-job limits in `utils.sh` (250 GB, and a CPU cap), and any `short` request over 12 h. Request what each job needs; the lab prefers small jobs not to over-request. After a run, `scripts/report_resource_usage.py <OUTPUT_DIR>` prints peak memory, CPU efficiency and suggested sizes per stage. Stages that run a minute or two give unreliable suggestions.
+**Resources.** O2 `short` allows 12 hours. The launcher refuses requests above the per-job limits in `utils.sh` (250 GB, and a CPU cap), and any `short` request over 12 h. Request what each job needs; the lab prefers small jobs not to over-request. After a run, `scripts/report_resource_usage.py <OUTPUT_DIR>` prints peak memory, CPU efficiency and suggested sizes per stage. Stages that run a minute or two give unreliable suggestions. The RNA check runs inside the stage 2 job and has no stage of its own, so size `S02_` for the full alignment.
 
 ---
 
@@ -142,7 +150,7 @@ squeue -u $USER -o '%.12i %.26j %.8T %.10M %.10l %R'
 sacct -u $USER -S today -X -o JobID,JobName%26,State,Elapsed,MaxRSS | grep utr_
 ```
 
-The Elysia run (800 Mb genome, 37 bulk and 4 single-cell libraries) took about 4.5 hours from the first stage to the last, dominated by alignment (stage 2 up to about 1.5 h per library, stage 6 about 1-1.5 h per library). The STAR index took 8 minutes.
+The Elysia run (800 Mb genome, 37 bulk and 4 single-cell libraries) took about 4.5 hours from the first stage to the last, dominated by alignment (stage 2 up to about 1.5 h per library, stage 6 about 1-1.5 h per library). The STAR index took 8 minutes. The RNA check added about 45 s on one RNA library; a skipped library cost about 1 minute in total.
 
 **Restarting.** Finished per-sample array tasks are skipped on a rerun, as is a finished STAR index. To redo them after changing parameters, add `--force`. To start part-way, use `--start-from N`; the outputs of earlier stages must exist.
 
@@ -155,6 +163,7 @@ In this order:
 F=<OUTPUT_DIR>/final; PRJ=<PROJECT_NAME>
 cat $F/$PRJ.validation_report.txt        # must start with VALIDATION: PASS
 cat $F/$PRJ.summary.txt
+cat $F/$PRJ.rna_check.tsv                # input RNA check: which libraries were skipped
 cat <OUTPUT_DIR>/reference/normalize_report.txt
 cat <OUTPUT_DIR>/reference/normalize_report.txt.skipped.tsv   # ideally only the header
 awk -F'\t' 'NR>1{print $22}' $F/$PRJ.end_audit.tsv | sort | uniq -c | sort -k1,1nr   # decisions
@@ -166,10 +175,12 @@ What to look for:
 - **"reference transcripts with changed ends"** should be plausible for your data (Elysia: 55%).
 - **Decision counts.** A large `no_assembly_support` share means weak bulk evidence. Rows in `candidate_unannotated_regions.tsv` point to unannotated transcribed sequence next to genes.
 - **IDs.** `reference_gene_id_changed` should never appear.
+- **The RNA check.** Every library you expect to be RNA should say `pass` in `rna_check.tsv`. A skipped library means it looks like DNA or another non-RNA library; check what it is.
 
 > These checks show the output is **internally consistent**. They do not show the extensions are biologically right. The practical test is to build your mapping reference and compare gene counts against the old annotation on the same single-cell library. This has not yet been done for the references from the runs so far.
 
 ---
+
 
 ## Recipes
 
@@ -203,15 +214,15 @@ The scan stores the extension at every threshold in `evidence/sc_ends.tsv`, so n
 This route has not been run. In particular, it is unconfirmed that the finalize stage overwrites cleanly. To compare thresholds without touching a finished run, copy the whole `OUTPUT_DIR` first.
 
 ### D. Extend only some transcripts (the restricted pass)
-This is how only the transcripts a hybrid annotation added to priCar2 were extended. It has been run on that case only.
+Use this to extend only a chosen subset of transcripts, for example the ones a newer annotation added, without re-deciding the rest. The repository's toy tests cover it. It has been run once on a real annotation; those results are not reported here.
 
 1. **Build the scope list and a filtered GTF.** The input is never modified. Excluded contigs, and contigs missing from the genome index, are removed from the pipeline's copy:
    ```bash
-   python3 $P/scripts/make_extend_list.py --gtf <hybrid.gtf> --fai <genome.fa.fai> \
-     --prefixes "Pc2H_G Pc2H_N Pc2H_A" --exclude-contigs "chrM" \
+   python3 $P/scripts/make_extend_list.py --gtf <annotation.gtf> --fai <genome.fa.fai> \
+     --prefixes "<ID prefixes of the transcripts to extend>" --exclude-contigs "<contigs to leave out>" \
      --out-list <run>/input/extend_scope.tsv --out-gtf <run>/input/filtered.gtf
    ```
-   Without `--out-list` and `--out-gtf` it only prints counts. Remove from the list any ID you want frozen. In priCar2, one base transcript had been merged under a hybrid gene and carried CDS lines, so it was removed (`apply_extensions.py` refuses transcripts with CDS or UTR lines).
+   Without `--out-list` and `--out-gtf` it only prints counts. Remove from the list any ID you want frozen. `apply_extensions.py` refuses transcripts that have CDS or UTR lines, so remove any such ID from the list.
 2. **Make a config** with `ANNOTATION` = the filtered GTF and `EXTEND_ONLY_TRANSCRIPTS` = the scope list. Set `EXT_5P_ENABLED="no"`, `NOVEL_MIN_ASSEMBLIES` and `NOVEL_SE_MIN_ASSEMBLIES` to 1000000 (this switches novel models off), `MAKE_REFERENCES="no"`, and use a new `OUTPUT_DIR` and `ID_PREFIX`.
 3. **Reuse earlier inputs** by symlinking the earlier run's `assemblies/short`, `assemblies/unguided` and single-cell `sc/<library>` folders into the new `OUTPUT_DIR`. **This is valid only if the genome sequence is identical to the earlier run's.** Link the subfolders, not the whole folders, so nothing can be written into the old run.
 4. **Dry run**, then run **stage 0 alone**:
@@ -222,7 +233,7 @@ This is how only the transcripts a hybrid annotation added to priCar2 were exten
    ```
 5. **Check stage 0:** every ID in the scope list must be in `reference/reference.gtf` (stage 14 stops otherwise), and no excluded contig should be present.
 6. **Launch the rest:** `bash $P/run_utr_pipeline.sh <config> --start-from 10`. Stage 10 must rerun, because the scan file has to match the new annotation. This submits stages 10, 11, 14 and 18.
-7. **Check:** `final/<project>.validation_report.txt` must pass. In `evidence/end_audit.tsv`, ends of transcripts outside the scope must all be unchanged (in priCar2 the count that moved was 0).
+7. **Check:** `final/<project>.validation_report.txt` must pass. In `evidence/end_audit.tsv`, ends of transcripts outside the scope must all be unchanged.
 8. **Apply the extensions to your original GTF:**
    ```bash
    python3 $P/scripts/apply_extensions.py --gtf <original.gtf> \
@@ -299,13 +310,15 @@ python3 ${P}/scripts/report_resource_usage.py ${OUT}
 | A stage starts before stage 0 finishes after `--start-from N` | Dependencies on skipped stages are dropped. Run stage 0 alone first. |
 | No log and no job | A launcher error before submission. Rerun with `--dry-run` to see it. |
 | Validation `FAIL` | Read the first error category. Errors are about reference integrity or new overlaps, not about thresholds. |
+| A library is missing from the results and `rna_check.tsv` says `skipped_not_rna` | Its splices per read were below `RNA_MIN_SPLICES_PER_READ`, so it does not look like RNA. Check what the library is. If it is real RNA (for example from a genome with very few introns), set `RNA_CHECK="warn"` or lower the threshold, then rerun. |
+| Launcher stops on `RNA_CHECK` | The value must be `skip`, `warn` or `off`. |
 
 ## Where things are
 
 ```less
 <OUTPUT_DIR>/
 ├── run_config.sh              ← config as run (your file + resolved paths)
-├── manifest/                  ← sample lists as used
+├── manifest/                  ← sample lists as used; rna_check/ holds the per-library verdicts
 ├── reference/                 ← genome.fa(.fai), reference.gtf, normalize_report*
 ├── star_index/
 ├── alignments/                ← often a symlink to scratch
@@ -317,3 +330,4 @@ python3 ${P}/scripts/report_resource_usage.py ${OUT}
 ├── .status/                   ← done markers and jobs.tsv
 └── final/                     ← the deliverables (see the How It Works page)
     └── references/
+```
