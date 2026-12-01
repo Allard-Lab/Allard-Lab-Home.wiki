@@ -1,4 +1,4 @@
-This page explains how the Hybrid Genome-Txm Assembly Pipeline works. If you are looking for how to run it, go to [[Running the Hybrid Genome-Txm Pipeline]] page. 
+This page explains how the Hybrid Genome-Txm Assembly Pipeline works. If you are looking for how to run it, go to [[Hybrid Genome Txm Pipeline Usage]] page. 
 
 ## Hybrid Reference Pipeline: How It Works
 This pipeline builds a **hybrid reference** (genome FASTA + GTF) for single-cell RNA-seq in organisms whose annotation is incomplete. In a non-model organism, genes are often fragmented, 3' UTRs are cut short, and some real genes are missing. A 3' single-cell library then loses reads, because the reads land outside any annotated feature.
