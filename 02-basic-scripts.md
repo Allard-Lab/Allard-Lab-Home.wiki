@@ -1,5 +1,5 @@
 ## Run TrimGalore! Yourself
-This is an *alternative* to using the pipeline scripts above (don't follow this section if you've already used the pipeline!). You can read more about the difference between these two approaches [here](https://github.com/Allard-Lab/slug-transcriptomics/blob/main/Pipeline%20vs.%20Bare%20Minimum%20Scripts.md).
+This is an *alternative* to using the pipeline scripts above (don't follow this section if you've already used the pipeline!). You can read more about the difference between these two approaches [[here|What does it mean to use a pipeline?]].
 
 If you already trimmed and MultiQCed your reads, jump up to the [[evaluating your QC results | Evaluate QC Results]] section.
 
