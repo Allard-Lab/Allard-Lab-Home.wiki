@@ -1,5 +1,5 @@
-## Using the Pipeline Scripts vs. "Bare Minimum" Script
+## Using the Pipeline Scripts vs. "Basic" Scripts
 
 All of the pipelines here are set up for ease of use. They take arguments and pass information to the target program(s). They are also set up to send an informative email upon completion or failure of the job. However, this results in complex scripts that are hard to interpret and edit, making them feel like a bit of a black box.
 
-Therefore, in most cases, we will try to provide a bare-minimum script that does the same thing so you can run each step manually and easily see what each script is actually doing. This is certainly the better option for trouble-shooting or if you would like to make modifications to the pipeline. This is also a better place to start if you are not using the HMS O2 cluster and are adapting this pipeline for different systems.
+Therefore, in most cases, we will try to provide a bare-minimum "basic" script that does the same thing so you can run each step manually and easily see what each script is actually doing. This is certainly the better option for trouble-shooting or if you would like to make modifications to the pipeline. This is also a better place to start if you are not using the HMS O2 cluster and are adapting this pipeline for different systems.
