@@ -35,7 +35,7 @@ A genome reference contains chromosome or scaffold sequences with exons, introns
 
 Because mature RNA has undergone splicing, a read spanning an exon–exon junction corresponds to two genomic regions separated by an intron. A splice-aware aligner such as **STAR** can align the two parts of the read across that gap.
 
-Genome alignment preserves genomic context and can provide evidence for splice junctions that are absent from the annotation. However, finding a read's genomic location does not necessarily identify the transcript that produced it because that gene may product multiple isoforms. 
+Genome alignment preserves genomic context and can provide evidence for splice junctions that are absent from the annotation. However, finding a read's genomic location does not necessarily identify the transcript that produced it because that gene may produce multiple isoforms. 
 
 
 ### Transcriptome reference
