@@ -11,7 +11,7 @@ In this step, you will map your trimmed paired-end reads to a reference genome w
 
 Memory, CPUs, and time for the index build are chosen automatically from the size of your genome, and alignment memory is chosen from the size of the index. You can override any of them.
 
-The pipeline script referenced here will process all the files in an input directory. For bare-bones commands you can run yourself, see [[01 Map Reads (basic scripts)]].
+The pipeline script referenced here will process all the files in an input directory. For bare-bones commands you can run yourself, see [[Map Reads to Genome (basic scripts)]].
 
 ## Before You Start
 You will need:
