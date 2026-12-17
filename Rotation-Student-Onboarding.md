@@ -126,5 +126,5 @@ We have a shared Alienware computer in the 3rd Bay meant to provide access to ex
 * GraphPad Prism
 * Adobe Creative Suite
 * Geneious
-* SnapGene
+
 
