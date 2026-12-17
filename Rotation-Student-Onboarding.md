@@ -23,10 +23,6 @@ Digital on-boarding for access to the HMS Cluster and other resources takes many
     * [eLabNext](https://elab.hms.harvard.edu/) is Harvard electronic lab notebook (ELN) system of choice
     * Use of eLabNext is entirely up to you - we ask that you maintain a detailed lab notebook _of some kind_, whether that is electronic or written (Corey will provide you with a physical lab notebook when you start)
     * Most lab members do not currently use eLabNext heavily, but some do. You will be able to access other people's notes and protocols on it - so even if you don't use it yourself, you might find access useful
-* Benchling
-    * We are currently playing around with using Benchling as our ELN 
-    * If you want to join us in this experiment, make an account [here](https://benchling.com/harvard/signup) (similar to GitHub, it might be a good idea to use a personal email address so you can always access your account even after you leave Harvard)
-    * You should be able to see the Allard Lab organization and request to join it from Benchling
 
 ### Set up VPN on your personal computer
 HMS IT provides instructions [here](https://harvardmed.service-now.com/stat?id=kb_article_view&sysparm_article=KB0013509). A VPN allows you to access the HMS Network when you are off campus (similar to being logged into the Harvard Secure network). You will need to connect to it to log into our shared lab storage on `research.files` and it makes logging into O2 from off campus easier. 
