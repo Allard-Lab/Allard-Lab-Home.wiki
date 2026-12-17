@@ -100,7 +100,8 @@ bash /n/data1/hms/cellbio/allard/lab/pipelines/mapping_reads/run_kallisto.sh \
 ```
 
 > [!TIP] 
-> Re-running after failures
+> **Re-running after failures**
+> 
 > Samples that already have a finished `<sample>_kallisto/abundance.tsv` are skipped. If some samples fail, run the same command again and only the missing ones are processed. A sample appears under its final name only when kallisto has finished it, so a killed job never leaves a half-finished result behind.
 
 > [!WARNING]
@@ -137,7 +138,8 @@ The script reads your FASTA, counts bases, and works out the following:
 - Override any of these with `-m`, `-p`, `--index-mem`, `--index-time`, or `--index-partition`. The banner shows what was chosen and whether it was automatic.
 
 > [!NOTE] 
->These are estimates
+> **These are estimates**
+> 
 > They are rules of thumb that have not been calibrated on large assemblies. After a real run, compare actual use with what was requested:
 > ```bash
 > sacct -j <index_jobid> --format=JobID,State,Elapsed,MaxRSS,ReqMem
