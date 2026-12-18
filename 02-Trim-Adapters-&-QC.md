@@ -1,4 +1,4 @@
-> [[←|01 Transcriptomics Setup]] If you don't yet have the `transcriptomes` conda env you may need to [[go back a step|01 Transcriptomics Setup]].
+> [[←|01 Transcriptomics Env Setup]] If you don't yet have the `transcriptomes` conda env you may need to [[go back a step|01 Transcriptomics Env Setup]].
 > 
 > → If you're done trimming, the next step is to [[map reads to a genome (if you have a genome reference)|Map Reads to Genome Reference]], or to **proceed with *de novo* assembly** by [[deciding which steps to include|Workflow Overview]]. If you already know you want to proceed with the [[Rare Transcript Rescue Assembly|04b (Rescue) Assembly]], proceed directly to [[that section|04b (Rescue) Assembly]]. 
 
