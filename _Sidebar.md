@@ -15,7 +15,7 @@
 
 ## Allard Lab Pipelines
 * [[00 Bioinformatics Set-Up]]
-    * 00a Install conda (only once)
+    * [[00a Install conda (only once)]]
 ### Transcriptome Assembly
 * [[Workflow Overview]]
     * [[Assessing Library Type]]
