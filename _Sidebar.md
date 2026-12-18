@@ -14,12 +14,13 @@
 </details>
 
 ## Allard Lab Pipelines
+* [[00 Bioinformatics Set-Up]]
+    * 00a Install conda (only once)
 ### Transcriptome Assembly
 * [[Workflow Overview]]
     * [[Assessing Library Type]]
     * [[Checking Library Strandedness]]
-* [[00 Install conda]]
-* [[01 Transcriptomics Setup]]
+* [[01 Transcriptomics Env Setup]]
 * [[02 Trim Adapters & QC]]
     * [[Evaluate QC Results]]
     * [[02 basic scripts]]
