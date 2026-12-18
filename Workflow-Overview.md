@@ -41,7 +41,7 @@ The [[Rescue Assembly Pipeline | 04b (Rescue) Assembly]] was designed to address
 1. [[Trim adapters and QC | 02 Trim Adapters & QC]]
 2. Perform any optional [[cleaning | 03a Remove Contamination]] step, if desired
 3. Perform [[rRNA removal | 03b Remove rRNA]] (*highly* suggested)
-4. This workflow requires [[prenormalization | 03c Rescue) Normalize Reads]] at multiple settings with both programs.
+4. This workflow requires [[prenormalization | 03c (Rescue) Pre-Normalize Reads]] at multiple settings with both programs.
 5. Follow the [[EvidentialGene Workflow | 04a (Rescue) EvidentialGene]] for each pre-normalization set, which includes:
    1. Running your chosen assemblers in parallel (this pipeline runs rnaSPAdes, RNABloom, and Trinity by default)
    2. Running EvidentialGene
