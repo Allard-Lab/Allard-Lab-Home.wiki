@@ -2,12 +2,12 @@
 * [[Rotation student onboarding]]
 
 <details>
-  <summary>Useful Links</summary>
+  <summary>How-To's</summary>
   <blockquote>
-  
   * [[Set up research.files]]
   * [[Set up scratch folder on O2]]
   * [[Transferring files around]]
+  * [[Changing permissions on O2]]
     
   </blockquote>
 </details>
