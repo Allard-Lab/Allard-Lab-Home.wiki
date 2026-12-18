@@ -25,7 +25,7 @@ FileZilla is a nice program to use to transfer files between your personal compu
 
 Download and Install FileZilla from the developer website: https://filezilla-project.org
 
-Your computer has to have research.files mounted on it. When you open FileZilla, the left side shows your local computer (including research.files if it is mounted) and the right side will show any remote server you connect to. 
+When you open FileZilla, the left side shows your local computer (including research.files if it is mounted) and the right side will show any remote server you connect to. 
 
 To connect, fill in the Host, Username, Password, and Port at the top as follows:
 * Host: transfer.rc.hms.harvard.edu
@@ -36,6 +36,8 @@ To connect, fill in the Host, Username, Password, and Port at the top as follows
 Click **Quickconnect**
 
 If FileZilla is able to connect to O2, then you will see your files listed on the right side of the program. You can use both windows to navigate around and drag and drop files between the two locations
+
+If you want to transfer to/from `research.files` with FileZilla, your computer has to be connected to it first (see [[Connect to research.files]]). 
 
 ### Trouble-shooting
 On windows, the FileZilla installer will sometimes be blocked by Windows Security. You have to go into the Security Settings to allow it to install. 
