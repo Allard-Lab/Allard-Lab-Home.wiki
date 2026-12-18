@@ -1,4 +1,4 @@
-> [[←|00 Install conda]] If you don't yet have python (miniconda) installed on O2 [[go back a step|00 Install conda]].
+> [[←|00 Install conda (only once)]] If you don't yet have python (miniconda) installed on O2 [[go back a step|00 Install conda (only once)]].
 > 
 > [[→|02 Trim Adapters & QC]] If you've already set up your conda environment, proceed to [[trimming|02 Trim Adapters & QC]].
 
