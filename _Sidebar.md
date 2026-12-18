@@ -5,7 +5,7 @@
   <summary>How-To's</summary>
   <blockquote>
 
-  * [[Set up research.files]]
+  * [[Connect to research.files]]
   * [[Set up scratch folder on O2]]
   * [[Transferring files around]]
   * [[Quick CLI Guide]]
@@ -72,7 +72,7 @@
   * [[Install conda on O2]]
   * [[Automated O2 Login]]
   * [[O2 Helper Functions]]
-  * [[Set up research.files]]
+  * [[Connect to research.files]]
   * [[Transferring files around]]
   * [[Quick CLI Guide]]
   * [[Changing permissions on O2]]
