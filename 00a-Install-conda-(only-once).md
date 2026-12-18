@@ -1,4 +1,4 @@
-> [[→|01 Transcriptomics Setup]] If you already have conda installed, proceed to [[environment setup|01 Transcriptomics Setup]].
+> [[→|01 Transcriptomics Env Setup]] If you already have conda installed, proceed to [[environment setup|01 Transcriptomics Env Setup]].
 > 
 
 ## Installing `conda`, an environment and package manager
