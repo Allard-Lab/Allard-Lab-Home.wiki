@@ -1,5 +1,4 @@
-# Annotation Outputs Explained
-What to expect from the output of the [[05 Annotation]] step and how to interpret them. 
+What to expect from the output of the [[05 Functional Annotation]] step and how to interpret them. 
 
 The final table from this step is located at `OUTPUT_DIR/results/combined_annotation/<<SPECIES>>_annotation.tsv`. It has one row per protein, with one group of columns per tool. Each tool's raw output is in `OUTPUT_DIR/results/<<tool>>/`.
 
