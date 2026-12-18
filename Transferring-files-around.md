@@ -5,9 +5,18 @@ Your **permanent files** will primarily live in three places:
 
 If you are doing heavy bioinformatics work, you will also make use of your scratch folder. If you need to setup your scratch folder, follow the instructions [[here | Set up scratch folder on O2]]. 
 
+You will use the program [FileZilla](#transferring-files-with-filezilla)
+
 ## Some General File Management Guidance
-* All sequencing data and other raw data received from companies or cores should be immediately backed up to research.files
-    * There is a shared directory where we keep all these kinds of things
+1. All sequencing data and other raw data received from companies or cores should be immediately backed up to research.files
+    * Raw data goes into the `research.files.med.harvard.edu/Cell_Biology/AllardLab/Shared/raw_data` directory
+2. All presentations, including lab meeting presentations, should be uploaded to research.files so that other lab members can use re-use slides and reference data - this includes lab meeting presentations
+    * presentations should be uploaded here: `research.files.med.harvard.edu/Cell_Biology/AllardLab/Shared/presentations`
+    * lab meeting presentations should be uploaded to the `lab_meeting` directory with the file name format "initials_YYYY_MM_DD"
+3. Processed data (including analyses) should be uploaded to the `collaborations` directory, which is organized by organism
+    * `research.files.med.harvard.edu/Cell_Biology/AllardLab/Shared/collaborations`
+    * this is where any shared resources, such as genome references, transcriptomes, etc. can be found
+    * when uploading shared resources, it is best practice to include a `README.txt` file that explains what is in the folder and how it was produced. This is extremely useful for writing methods sections months later
 
 * Anything you have on your personal computer should be backed up to research.files as often as you can manage. 
 
