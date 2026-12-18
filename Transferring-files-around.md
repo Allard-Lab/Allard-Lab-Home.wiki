@@ -3,7 +3,7 @@ Your **permanent files** will primarily live in three places:
 2. Your folder in `/n/data1/hms/cellbio/allard/lab/` on the O2 cluster
 3. Your folder in the AllardLab folder on research.files
 
-If you are doing heavy bioinformatics work, you will also make use of your scratch folder. If you need to setup your scratch folder, follow the instructions [[here | Set up scratch folder on O2]]. 
+If you are doing heavy bioinformatics work, you will also make use of your scratch folder for **temporary files**. If you need to setup your scratch folder, follow the instructions [[here | Set up scratch folder on O2]]. 
 
 You will use the program [FileZilla](#transferring-files-with-filezilla) to transfer files between your personal computer, the O2 cluster, and research.files.
 
