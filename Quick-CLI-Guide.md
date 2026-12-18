@@ -10,10 +10,9 @@ This guide covers the basic command-line tools you'll need to get started on the
 3. [Working with Files and Directories](#working-with-files-and-directories)
 4. [Viewing File Contents](#viewing-file-contents)
 5. [Editing Files with nano](#editing-files-with-nano)
-6. [Using Software Modules](#using-software-modules)
-7. [Running Jobs](#running-jobs)
-8. [Checking on Your Jobs](#checking-on-your-jobs)
-9. [Handy Tips](#handy-tips)
+6. [Running Jobs](#running-jobs)
+7. [Checking on Your Jobs](#checking-on-your-jobs)
+8. [Handy Tips](#handy-tips)
 
 ---
 
@@ -189,22 +188,6 @@ In nano, `^` means the `Ctrl` key. The shortcuts are also listed at the bottom o
 
 ---
 
-## Using Software Modules
-
-O2 uses **modules** to manage installed software.
-
-```bash
-module avail              # list all available modules
-module avail samtools     # search for a specific tool
-module load samtools      # load a module (use the specific version if needed)
-module list               # show currently loaded modules
-module unload samtools    # unload a module
-module purge              # unload all modules
-```
-
-Some modules have dependencies and must be loaded in a particular order. `module spider <name>` or the O2 documentation can help.
-
----
 
 ## Running Jobs
 
@@ -328,10 +311,3 @@ scp local_file.txt your_username@o2.hms.harvard.edu:/home/your_username/
 # Copy a file FROM O2 to your computer (run this on your local machine)
 scp your_username@o2.hms.harvard.edu:/home/your_username/results.txt .
 ```
-
----
-
-## Further Resources
-- O2 documentation on the HMS Research Computing wiki
-- Slurm documentation: https://slurm.schedmd.com/documentation.html
-- Contact HMS Research Computing for account or cluster issues
