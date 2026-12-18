@@ -9,6 +9,7 @@
   * [[Set up scratch folder on O2]]
   * [[Transferring files around]]
   * [[Changing permissions on O2]]
+  * [[Useful CLI commands]]
     
   </blockquote>
 </details>
@@ -73,7 +74,8 @@
   * [[Automated O2 Login]]
   * [[O2 Helper Functions]]
   * [[Set up research.files]]
-  * [[Transferring files to and from O2]]
+  * [[Transferring files around]]
+  * [[Useful CLI commands]]
     
   </blockquote>
 </details>
