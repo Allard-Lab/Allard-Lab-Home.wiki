@@ -62,7 +62,7 @@
     * [[STAR Txm Reference]]
     * [[Automated mapping comparison]]
 * [[Quantify Transcripts (Txm Reference)]]
-* [[Differential Expression Analysis]]
+* [[Differential Expression Workflow]]
     * [[Read in count data]]
     * [[Calculate TPM and Fold-Change]]
     * [[DESeq Analysis in R]]
