@@ -62,7 +62,10 @@
     * [[STAR Txm Reference]]
     * [[Automated mapping comparison]]
 * [[Quantify Transcripts (Txm Reference)]]
-* [[Differential Expression with DESeq]]
+* [[Differential Expression Analysis]]
+    * [[Read in count data]]
+    * [[Calculate TPM and Fold-Change]]
+    * [[DESeq Analysis in R]]
 
 ## Bioinformatics Background
 ### Using the Cluster
