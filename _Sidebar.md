@@ -54,6 +54,7 @@
 
 ## Data Analysis
 ### Differential Expression Analysis
+* [[Intro to DE Analysis]]
 * [[Intro to Transcript Quantification]]
     * [[kallisto vs. salmon]]
 * [[Map Reads to Genome Reference]]
