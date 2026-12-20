@@ -24,7 +24,7 @@ The sheet comes before import because the import scripts use it to decide which 
 Edit the settings at the top:
 
 ```r
-base_dir  <- "/Volumes/Cell_Biology/AllardLab/elissa/DESeq_Sept2026"
+base_dir  <- "path_to_raw_counts"
 out_path  <- "raw_data/sample_sheet_TEMPLATE_updated.txt"
 overwrite <- FALSE
 ```
