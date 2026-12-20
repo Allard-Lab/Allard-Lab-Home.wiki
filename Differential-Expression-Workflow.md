@@ -1,6 +1,19 @@
-## Bulk RNA-seq workflow: from mapping to results
+Our bulk RNA-seq workflow uses two complementary approaches, **TPM** and **DESeq2**, which answer different questions.
 
-Choose **one quantification route** for all samples in a differential expression analysis. The genome route aligns reads with STAR and then counts fragments or reads assigned to genes. The transcriptome route uses kallisto or Salmon to estimate transcript abundance, then summarizes those estimates to genes in R.
+| If your question is... | Use | Example |
+| --- | --- | --- |
+| Which genes are abundant in this sample, relative to the others? | **TPM** | You collected a focal sample with a specific trait in mind and want to know whether a gene of interest (e.g., a fluorescent protein) is expressed, and how highly. |
+| Which genes differ between conditions, and how confident are we? | **DESeq2** | You expect differences between your samples but aren't yet sure what to focus on (e.g., a developmental series). DESeq2 requires biological replicates. |
+
+TPM describes what's in a sample. DESeq2 estimates a change between conditions and tests how well the data support it. Most projects use both, but they are separate outputs rather than consecutive steps.
+
+## How the workflow is organized
+
+1. **Quantify reads.** Choose one route for all samples in an analysis: align with STAR and count with featureCounts, or estimate transcript abundance with kallisto or Salmon.
+2. **Make a sample sheet.** One row per sample, recording its annotations and whether it is included in the analysis.
+3. **Import into R.** Bring the counts into R and check them against the sample sheet.
+4. **Calculate TPM** for questions about relative abundance.
+5. **Run DESeq2** for questions about differences between conditions.
 
 ```mermaid
 flowchart TD
@@ -51,18 +64,18 @@ flowchart TD
     class L,M,P,Q deseq;
 ```
 
-**Legend:** ⬜ raw input · 🟦 genome route (STAR) · 🟧 transcriptome route (kallisto/Salmon) · 🟨 sample sheet · 🟩 TPM (relative abundance) · 🟪 DESeq2 (estimate and test a contrast). Dotted arrows mean the sample sheet is checked against, or defines, that step.
+**Legend:** 
+* ⬜ raw input
+* 🟦 genome route (STAR)
+* 🟧 transcriptome route (kallisto/Salmon)
+* 🟨 sample sheet
+* 🟩 TPM (relative abundance)
+* 🟪 DESeq2 (estimate and test a contrast). 
 
-### Genome route: STAR → featureCounts → R
+Dotted arrows mean the sample sheet is checked against, or defines, that step.
 
-- **For TPM:** Keep the gene IDs, counts, and `Length` column from the featureCounts table. For each sample, divide each gene's count by its length, then rescale those values so they sum to one million. Calculate TPM before filtering to genes of interest, so the denominator represents the full quantified gene set. Label this output **featureCounts-derived TPM**: it uses a fixed annotation-based length for each gene, not transcript-level effective lengths.
-- **For DESeq2:** Use the gene-by-sample matrix of integer counts with `DESeqDataSetFromMatrix()`. Do not divide by gene length or convert to TPM first. If using STAR's optional `ReadsPerGene.out.tab` files instead, use the column that matches the library strandedness. These files provide counts but no lengths, so TPM would require lengths from the matching annotation.
+## How to use this guide
 
-### Transcriptome route: kallisto or Salmon → tximport → R
+To interpret DESeq2's output, you need a solid grasp of TPM and fold change. This guide therefore starts by calculating TPM, fold change, and DESeq2's normalization step by hand, so you can see what each number means. Once you understand those, you'll use DESeq2 itself, which handles the variability estimates and statistical tests. Those steps are covered in the later pages, but you won't calculate them by hand.
 
-- **For TPM:** Use `txi$abundance` after importing with a `tx2gene` map that matches the transcriptome index. This matrix already contains gene-level TPM; don't apply another length correction.
-- **For DESeq2:** With `countsFromAbundance = "no"`, pass the **full** `txi` object to `DESeqDataSetFromTximport()`. This preserves the sample-specific gene length information DESeq2 uses in normalization. A CSV containing only the rounded estimated counts does not preserve that information.
-
-### Before running DESeq2
-
-Verify that sample IDs are unique, that every expected sample is present, and that the sample sheet is in exactly the same order as the count matrix or `txi` columns. Then specify the design and the contrast you want to test. Save TPM and DESeq2 results as separate outputs: **TPM describes relative abundance; DESeq2 estimates and tests a condition effect.**
+Next: [How do we compare gene expression levels?](link)
