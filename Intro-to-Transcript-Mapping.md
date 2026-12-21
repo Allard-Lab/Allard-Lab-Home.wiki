@@ -1,4 +1,4 @@
-When you perform any kind of sequencing ("-omics" you likely eventually want to know where those reads came from. The origin of your reads must be inferred from a reference. This is why genomes are so important - they provide the reference for all sorts of analyses, but especially for sequencing data. 
+When you perform any kind of sequencing ("-omics") you likely eventually want to know where those reads came from. The origin of your reads must be inferred from a reference. This is why genomes are so important - they provide the reference for all sorts of analyses, but especially for sequencing data. 
 
 **Read alignment** compares reads to a reference to identify where in the reference they came from. While this sounds simple, there are many challenges that can arise: sequencing errors, natural biological variation, and repeated sequences can all cause mismatches between the reads and the reference. Additionally, the reference itself can potentially introduce issues itself, including assembly errors and improper or missing annotations to name a few. 
 
