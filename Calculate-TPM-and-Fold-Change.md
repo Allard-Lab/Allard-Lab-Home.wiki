@@ -1,7 +1,14 @@
-Raw counts can't be compared directly between samples. This page calculates CPM, TPM, fold change, and DESeq2's normalization by hand, so you can see what each number means before you use DESeq2 itself. The code starts from the kallisto import, so run the sample sheet generator and the kallisto import script first.
+Raw counts can't be compared directly between samples for many different reasons, as we will explore below. 
+
+This page shows how to calculate CPM, TPM, fold change, and DESeq2's normalization by hand, to help build familiarity and intuition with these kinds of data. The code starts from the data import, so you should have already run the following scripts (see [[Read in count data]] if you are confused):
+* Sample sheet setup
+    * `sample_sheet_helpers.R`
+    * `00_sample_sheet_generator.R`
+* Data import
+    * `01_transcriptome_import.R` (for kallisto/Salmon) *or* `01_STAR_import.R` (for STAR)
 
 Two things about the calculations:
-- They are for **teaching and checking**. Wherever possible, the hand calculation is compared against the established tool.
+- They are for **learning and checking**. Wherever possible, the hand calculation is compared against the established tool.
 - The DESeq2 model and statistical tests are **not** reimplemented by hand. The last section shows what they add.
 
 
@@ -9,12 +16,37 @@ Two things about the calculations:
 
 This page starts from the outputs of [[Read in count data]]: `raw_data/txi_kallisto.rds` and `raw_data/sample_sheet.txt`. The code below loads them and checks that the columns of the count matrix are in the same order as the included samples in the sheet. Everything that follows relies on that.
 
+### What is tximport?
+
+kallisto and Salmon measure **transcripts**, but we compare **genes**. **tximport** is an R package (from Bioconductor) that bridges the two. It reads each sample's quantification file and, using the `tx2gene` table, adds up the transcripts that belong to each gene. The import script ran it for you and saved the result as `txi_kallisto.rds` (or `txi_salmon.rds`).
+
+The result, `txi`, is a list of matrices with one row per gene and one column per sample:
+
+| Element | What it holds |
+| --- | --- |
+| `txi$counts` | Estimated counts per gene (the sum over the gene's transcripts) |
+| `txi$abundance` | Gene-level TPM, as reported by kallisto or Salmon |
+| `txi$length` | An average transcript length for each gene in each sample |
+| `txi$countsFromAbundance` | A label recording how the counts were made. We use `"no"`: the counts are the original estimates, with no rescaling. |
+
+**Why not just add up the counts yourself?** The counts would be fine. The problem is length. If a gene uses a longer isoform in one condition and a shorter one in another, its average transcript length changes between samples. That change alters how many reads the gene gets without any change in expression, and can produce false differences. tximport keeps a length for every gene in every sample, and `DESeqDataSetFromTximport()` uses those lengths to correct for the shift (Soneson, Love & Robinson 2015, *F1000Research*). That is why we pass the whole `txi` object to DESeq2 instead of a table of counts, and why `kallisto_rawcounts.csv` is only for looking at.
+
+You can look inside the object yourself:
+
+```r
+names(txi)          # "abundance" "counts" "length" "countsFromAbundance"
+dim(txi$counts)     # genes x samples
+txi$counts[1:3, 1:3]
+```
+
+### Load the data
+
 ```r
 library(DESeq2)
 library(ggplot2)
-source("00a_sample_sheet_helpers.R")
+source("sample_sheet_helpers.R")
 
-txi   <- readRDS("raw_data/txi_kallisto.rds")
+txi   <- readRDS("raw_data/txi_kallisto.rds")    # use txi_salmon.rds if you used Salmon
 sheet <- read_sample_sheet("raw_data/sample_sheet.txt")
 
 ## Columns of the count matrix must match the included samples, in the same order
@@ -47,17 +79,27 @@ Set `group_col`, `group_a`, and `group_b` to a column and two values from your s
 ## Raw counts depend on how deeply each library was sequenced.
 lib_size <- colSums(counts)
 print(round(lib_size / 1e6, 2))
-barplot(lib_size / 1e6, las = 2, ylab = "Million estimated counts",
-        main = "Library size (raw counts are not comparable across samples)")
+
+ggplot(data.frame(sample  = factor(names(lib_size), levels = names(lib_size)),
+                  million = lib_size / 1e6),
+       aes(sample, million)) +
+  geom_col() +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1))
 
 ## Composition: what share of each library do the 10 most abundant genes take?
 ## A sample dominated by a few genes will push down everyone else's share.
 top10_share <- apply(counts, 2, function(x) sum(sort(x, decreasing = TRUE)[1:10]) / sum(x))
 cat("\nShare of library taken by the 10 most abundant genes:\n")
 print(round(top10_share, 3))
+
+ggplot(data.frame(sample = factor(names(top10_share), levels = names(top10_share)),
+                  share  = top10_share),
+       aes(sample, share)) +
+  geom_col() +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1))
 ```
 
-In this example we have an extremely varied dataset: samples from a starvation time series in the sea slug *Elysia clarki*, from it's food algae *Bryopsis sp.* and FACS samples of the chloroplasts from the algae and plastid cells + kleptoplasts from the slug. They were all extracted with the same RNA extraction kit and library prepped using rRNA depletion.
+In this example we have an extremely varied dataset: samples from a starvation time series in the sea slug *Elysia clarki*, from its food algae *Bryopsis sp.* and FACS samples of the chloroplasts from the algae and plastid cells + kleptoplasts from the slug. They were all extracted with the same RNA extraction kit and library prepped using rRNA depletion.
 
 ![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_library_size.png)
 
@@ -73,6 +115,8 @@ And the share that the top 10 genes have in each sample also varies. The plastid
 
 CPM does **not** correct for gene length, or for the composition problem described above. The `stopifnot()` line checks that each column sums to one million.
 
+CPM is calculated from the raw counts. In the next section, TPM is also calculated from the raw counts. Neither is built from the other.
+
 ```r
 ## CPM = count / (library size in millions)
 cpm <- sweep(counts, 2, lib_size / 1e6, "/")
@@ -80,8 +124,19 @@ stopifnot(isTRUE(all.equal(unname(colSums(cpm)), rep(1e6, ncol(cpm)))))  # every
 ```
 
 ## 3. TPM: correct for gene length, then library size
+The adoption of TPM as a better metric for comparing gene expression across samples comes from two core assumptions:
+1. **Fragmentation is roughly even along the transcript**. At the same number of RNA molecules, a longer gene produces more fragments than a shorter one during library prep. For example, a 4 kb transcript breaks into roughly four times as many fragments as a 1 kb transcript, so it contributes four times as many fragments to the pool. 
+2. **Sequencing samples fragments at random, with equal probability for each**. Under this assumption, the longer gene gets about four times as many reads, even though both genes started with the same number of molecules.
 
-At the same number of RNA molecules, a longer gene produces more fragments than a shorter one. **Transcripts per million (TPM)** corrects for this first, then rescales each sample to sum to one million.
+There are real-life caveats to these two assumptions:
+* GC content and fragment size. PCR amplification and cluster formation favor some fragments over others, so not every fragment has the same chance.
+* Priming and fragmentation bias. Random hexamer priming and enzymatic fragmentation aren't perfectly uniform along a transcript.
+* Coverage bias. Degraded RNA or poly(A) selection gives uneven coverage, such as more reads toward the 3′ end.
+* Mappability. Reads from repetitive or highly similar regions are harder to assign, so those genes can be undercounted.
+
+These effects are usually small compared with the length effect, which is why the correction works as a good approximation. They are also why TPM is a relative abundance estimate, not an exact measurement of molecules.
+
+**Transcripts per million (TPM)** is calculated directly from the raw counts. It corrects for length first, then rescales each sample to sum to one million.
 
 The order matters. Divide by length first, then rescale. Do this on the full gene set, because filtering first changes the denominator.
 
@@ -113,15 +168,36 @@ if (max(rel_diff) > 1e-3) {
 }
 ```
 
-### How TPM relates to CPM
+### How TPM and CPM differ
 
-TPM is CPM divided by gene length, then rescaled.
+CPM and TPM are **two separate calculations, and both start from the raw counts.** You never calculate one from the other.
 
-**What "rescaled" means.** Dividing by length shrinks every value (a 2,000 bp gene's CPM becomes CPM/2,000), so the sample no longer sums to one million. Rescaling multiplies every gene in that sample by the same constant, so the total is one million again. Because the constant is the same for every gene in a sample, it doesn't change how genes compare to each other within the sample. It only keeps the units comparable between samples. In the TPM code above, this is the `/ colSums(rate) * 1e6` step. Dividing counts by length gives the same TPM as dividing CPM by length, because the library-size factor is part of the constant.
+| | CPM | TPM |
+| --- | --- | --- |
+| Starts from | Raw counts | Raw counts |
+| Calculation | Divide by library size (in millions) | Divide by gene length, then rescale so the sample sums to one million |
+| Corrects for sequencing depth | Yes | Yes |
+| Corrects for gene length | No | Yes |
+
+**What "rescaled" means.** Dividing by length shrinks every value (a 2,000 bp gene's count becomes count/2,000), so the sample no longer sums to one million. Rescaling multiplies every gene in that sample by the same constant to bring the total back to one million. Because the constant is the same for every gene, it doesn't change how genes compare to each other within the sample.
+
+**How the two results are related.** The two calculations are separate, but because both rescale by a single number per sample, their results are linked. Within one sample, TPM and CPM differ only by gene length and a constant. For every gene in the sample, (TPM ÷ CPM) × length is the same number. This is a property of the results, not a step in the workflow, and it is why the straight-line plot below has no scatter. You can check it:
+
+```r
+## (TPM / CPM) * length is the same for every gene within a sample, so max / min = 1
+const_check <- sapply(seq_len(ncol(counts)), function(j) {
+  keep <- counts[, j] > 0
+  r <- (tpm_manual[keep, j] / cpm[keep, j]) * gene_len[keep, j]
+  max(r) / min(r)
+})
+all.equal(const_check, rep(1, ncol(counts)))    # TRUE
+```
+
+The older RPKM/FPKM divide by library size first and length second, so their totals differ between samples. TPM divides by length first, which is why every TPM sample sums to the same number.
 
 #### Toy example
 
-Take two genes with the **same number of RNA molecules** (100 each), where one is 1 kb and the other is 4 kb. A longer gene gives proportionally more fragments, so here the 4 kb gene yields four times as many. Raw counts and CPM make the long gene look four times more abundant. TPM corrects for length and shows the genes as equal. Expected values: raw counts 100 vs. 400, CPM 200,000 vs. 800,000, TPM 500,000 for each.
+Take two genes with the **same number of RNA molecules** (100 each), where one is 1 kb and the other is 4 kb. Our assumption is that a longer gene gives proportionally more fragments, so here the 4 kb gene yields four times as many. Raw counts and CPM make the long gene look four times more abundant. TPM corrects for length and shows the genes as equal. 
 
 ```r
 toy2_len <- c(short = 1000, long = 4000)
@@ -147,43 +223,45 @@ ggplot(toy2_df, aes(gene, value, fill = gene)) +
 
 #### Real data example
 
-Now the same effect in a real sample. This takes one slug sample, sorts its genes into four groups by length, and plots TPM/CPM for each group. The dashed line is a ratio of 1, where TPM equals CPM. Short genes sit above it, because TPM boosts them, and long genes sit below it, because TPM shrinks them. The boxes step downward from left to right.
-
-The ratio depends only on gene length, so each box is a slice of the straight-line plot at the end of this section. We use one sample per plot because the size of the correction differs between samples.
+Now the same effect in real samples. Each panel takes the first sample of one group (here `plastid_cell` and `slug`), sorts its genes into four groups by length, and plots TPM/CPM for each group. The dashed line is a ratio of 1, where TPM equals CPM. Short genes sit above it, because TPM boosts them, and long genes sit below it, because TPM shrinks them. The boxes step downward from left to right in both panels. Both panels share one y-axis, so you can see that the size of the correction differs between samples.
 
 ```r
-k    <- which(meta[[group_col]] == "slug")[1]   # first slug sample; change to look at another
-keep <- counts[, k] > 0
+groups <- c("plastid_cell", "slug")
+k <- match(groups, meta[[group_col]])    # first sample of each group
 
-len_df <- data.frame(length = gene_len[keep, k],
-                     change = tpm_manual[keep, k] / cpm[keep, k])
-len_df$bin <- cut(len_df$length,
-                  breaks = quantile(len_df$length, 0:4 / 4),
-                  include.lowest = TRUE,
-                  labels = c("Shortest 25%", "Short-mid", "Long-mid", "Longest 25%"))
+len_df <- do.call(rbind, lapply(k, function(i) {
+  keep <- counts[, i] > 0
+  d <- data.frame(panel  = paste0(meta[[group_col]][i], " (", colnames(counts)[i], ")"),
+                  length = gene_len[keep, i],
+                  change = tpm_manual[keep, i] / cpm[keep, i])
+  d$bin <- cut(d$length, breaks = quantile(d$length, 0:4 / 4), include.lowest = TRUE,
+               labels = c("Shortest 25%", "Short-mid", "Long-mid", "Longest 25%"))
+  d
+}))
 
 ggplot(len_df, aes(bin, change)) +
   geom_hline(yintercept = 1, linetype = "dashed") +
   geom_boxplot(outlier.shape = NA) +
-  scale_y_continuous(trans = "log2")
+  scale_y_continuous(trans = "log2") +
+  facet_wrap(~ panel)
 ```
 
-![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_tpm_cpm_by_length_bin_slug.png)
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_tpm_cpm_by_length_bin.png)
 
 #### Genes change rank relative to one another based on their length
 
-CPM ranks genes by how many reads they received, and TPM ranks them after correcting for length. If the length correction matters, the order of the most abundant genes should change. This plot takes the top 15 genes by either measure in one sample and connects each gene's CPM rank to its TPM rank. Color shows gene length. Lines that fall are long genes, and lines that climb are short genes. Rank 1 is the most abundant gene.
+CPM ranks genes by how many reads they received, and TPM ranks them after correcting for length. If the length correction matters, the order of the most abundant genes should change. This plot takes the top 15 genes by either measure in one sample and connects each gene's CPM rank to its TPM rank. Color shows gene length. Lines that fall are long genes, and lines that climb are short genes. Rank 1 is the most abundant gene. The code below makes the plot for one sample, and the script repeats it for every tissue.
 
 ```r
-k     <- 1    # which sample to show (column number)
+k     <- which(meta[[group_col]] == "slug")[1]   # change "slug" to look at another tissue
 top_n <- 15
 
 r_cpm <- rank(-cpm[, k],        ties.method = "first")
 r_tpm <- rank(-tpm_manual[, k], ties.method = "first")
 sel   <- names(which(r_cpm <= top_n | r_tpm <= top_n))
 
-rank_df <- rbind(data.frame(gene = sel, measure = "CPM", rank = r_cpm[sel]),
-                 data.frame(gene = sel, measure = "TPM", rank = r_tpm[sel]))
+rank_df <- rbind(data.frame(gene = sel, measure = "CPM", rank = unname(r_cpm[sel])),
+                 data.frame(gene = sel, measure = "TPM", rank = unname(r_tpm[sel])))
 rank_df$length_kb <- gene_len[sel, k][rank_df$gene] / 1000
 
 ggplot(rank_df, aes(measure, rank, group = gene, colour = length_kb)) +
@@ -193,19 +271,22 @@ ggplot(rank_df, aes(measure, rank, group = gene, colour = length_kb)) +
   scale_colour_gradient(trans = "log10")
 ```
 
-![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_rank_cpm_vs_tpm.png)
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_rank_cpm_vs_tpm_slug.png)
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_rank_cpm_vs_tpm_plastid_cell.png)
 
+#### The exact relationship between TPM and CPM
 
-Within one sample, plotting log₂(TPM/CPM) against log₁₀(length) should give a straight line.
+The last two plots grouped genes by length or looked at only the top few. To see the whole relationship, we can plot every gene in one sample at once. Because TPM and CPM differ only by gene length and a constant for the sample, the points should fall on an exact straight line, with no scatter. Within one sample, plotting log₂(TPM/CPM) against log₁₀(length) should give a straight line.
 
 ```r
-## Why TPM and CPM differ: TPM is CPM divided by gene length (then rescaled).
 ## Within one sample, log2(TPM/CPM) is a straight line against log10(length).
-s1   <- 1
+s1   <- 1    # which sample to show (column number)
 keep <- counts[, s1] > 0
-plot(log10(gene_len[keep, s1]), log2(tpm_manual[keep, s1] / cpm[keep, s1]),
-     pch = 16, cex = 0.3, xlab = "log10(gene length)", ylab = "log2(TPM / CPM)",
-     main = paste("TPM = CPM / length:", colnames(counts)[s1]))
+
+ggplot(data.frame(log10_length = log10(gene_len[keep, s1]),
+                  log2_ratio   = log2(tpm_manual[keep, s1] / cpm[keep, s1])),
+       aes(log10_length, log2_ratio)) +
+  geom_point(size = 0.5, alpha = 0.3)
 ```
 
 ![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_tpm_vs_cpm_length.png)
@@ -218,15 +299,16 @@ Each point is one gene in one sample. The x-axis is the gene's length (log₁₀
 
 ### What is TPM good for?
 
-TPM describes the relative abundance of genes **within a sample**. For example, you can list the genes that take up the largest share of the measured RNA.
+In section 1 we asked how much of each library the top 10 genes take, which is a check on library composition. TPM answers a different question: **which genes are abundant within a sample, relative to the others?** For example, you can list the genes that take up the largest share of the measured RNA.
 
 ```r
 ## What is TPM good for? Which genes are most abundant within a sample?
+s1 <- 1    # which sample to show (column number)
 cat("\nTop 10 genes by TPM in", colnames(counts)[s1], ":\n")
 print(round(head(sort(tpm_manual[, s1], decreasing = TRUE), 10), 1))
 ```
 
-If you set `gene_of_interest`, this shows its raw count, CPM, TPM, and TPM rank in each sample. For a focal sample where you expect a particular gene to be highly expressed (such as a fluorescent protein), the rank is the number to look at.
+TPM is also the right tool for a focal sample where you expect a particular gene to be highly expressed (such as a fluorescent protein). If you set `gene_of_interest`, this shows its raw count, CPM, TPM, and TPM rank in each sample. The rank is the number to look at.
 
 ```r
 ## Raw counts, CPM, and TPM for your gene of interest, side by side
@@ -361,15 +443,22 @@ print(data.frame(sample = colnames(counts),
                  row.names = NULL))
 ```
 
-Each box shows the distribution of one sample's log₂ ratios. The red dot marks the size factor, which is the middle of that distribution. The dotted line is zero, where a sample would sit if its counts matched the reference.
+Each box shows the distribution of one sample's log₂ ratios. The dot marks the size factor, which is the middle of that distribution. The dashed line is zero, where a sample would sit if its counts matched the reference.
 
 ```r
 ## The size factor is the middle of each sample's distribution of ratios.
-boxplot(as.data.frame(log2(mor$ratios)), las = 2, outline = FALSE,
-        ylab = "log2(count / gene's reference)",
-        main = "Median of ratios: red dot = log2(size factor)")
-points(log2(size_factors), pch = 19, col = "red")
-abline(h = 0, lty = 2)
+ratio_df <- data.frame(
+  sample     = factor(rep(colnames(mor$ratios), each = nrow(mor$ratios)), levels = colnames(counts)),
+  log2_ratio = as.vector(log2(mor$ratios)))
+sf_df <- data.frame(sample  = factor(names(size_factors), levels = colnames(counts)),
+                    log2_sf = log2(size_factors))
+
+ggplot(ratio_df, aes(sample, log2_ratio)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_boxplot(outlier.shape = NA) +
+  geom_point(data = sf_df, aes(y = log2_sf)) +
+  coord_cartesian(ylim = quantile(ratio_df$log2_ratio, c(0.01, 0.99))) +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1))
 ```
 
 If you set `gene_of_interest`, you can compare its raw, normalized, and TPM values by group:
@@ -430,15 +519,17 @@ A ratio of two small numbers can be large from noise alone. In this plot, the sp
 ## Ratios of small numbers are unstable: the same ratio can come from noise.
 ## Watch the spread widen at low counts. This is why DESeq2 models variability.
 base_mean <- (mean_a + mean_b) / 2
-plot(log10(base_mean[ok]), lfc_manual[ok], pch = 16, cex = 0.3,
-     xlab = "log10(mean normalized count)", ylab = "log2 fold change (manual)",
-     main = paste(group_b, "vs", group_a))
-abline(h = 0, col = "red")
+
+ggplot(data.frame(base_mean = base_mean[ok], lfc = lfc_manual[ok]),
+       aes(base_mean, lfc)) +
+  geom_hline(yintercept = 0) +
+  geom_point(size = 0.5, alpha = 0.3) +
+  scale_x_log10()
 ```
 
 ### TPM fold change vs. normalized-count fold change
 
-This compares fold changes calculated two ways for the same genes. If most genes line up on the red diagonal, TPM and normalized counts mostly agree. Systematic departures from the line, such as a shift or a tilt, reflect the composition effect from section 4. Genes with a mean normalized count below 10 are left out, because their ratios are too noisy to compare.
+This compares fold changes calculated two ways for the same genes. If most genes line up on the diagonal line, TPM and normalized counts mostly agree. Systematic departures from the line, such as a shift or a tilt, reflect the composition effect from section 4. Genes with a mean normalized count below 10 are left out, because their ratios are too noisy to compare.
 
 ```r
 ## TPM-based vs. normalized-count-based fold change: the difference is the composition effect.
@@ -448,10 +539,12 @@ ok_tpm     <- tpm_mean_a > 0 & tpm_mean_b > 0
 lfc_tpm    <- setNames(rep(NA_real_, nrow(counts)), rownames(counts))
 lfc_tpm[ok_tpm] <- log2(tpm_mean_b[ok_tpm] / tpm_mean_a[ok_tpm])
 both <- ok & ok_tpm & base_mean >= 10
-plot(lfc_tpm[both], lfc_manual[both], pch = 16, cex = 0.3,
-     xlab = "log2 fold change from TPM", ylab = "log2 fold change from normalized counts",
-     main = "Same genes, two reference choices")
-abline(0, 1, col = "red")
+
+ggplot(data.frame(tpm = lfc_tpm[both], normalized = lfc_manual[both]),
+       aes(tpm, normalized)) +
+  geom_abline(slope = 1, intercept = 0) +
+  geom_point(size = 0.5, alpha = 0.3) +
+  coord_equal()
 ```
 
 ## 7. What DESeq2 adds
@@ -494,9 +587,11 @@ if (any(n_per_group < 2)) {
   cmp <- cmp[is.finite(cmp$manual) & is.finite(cmp$deseq2) & cmp$baseMean >= 10, ]
   cat("\nCorrelation of manual and DESeq2 log2 fold changes (baseMean >= 10):",
       round(cor(cmp$manual, cmp$deseq2), 4), "\n")
-  plot(cmp$manual, cmp$deseq2, pch = 16, cex = 0.3,
-       xlab = "manual log2 fold change", ylab = "DESeq2 log2 fold change (unshrunken)")
-  abline(0, 1, col = "red")
+  
+  print(ggplot(cmp, aes(manual, deseq2)) +
+          geom_abline(slope = 1, intercept = 0) +
+          geom_point(size = 0.5, alpha = 0.3) +
+          coord_equal())
   ## Expect close agreement for well-expressed genes and more scatter at low counts.
   ## What manual calculation can't give you: the standard error, p-value, and adjusted p-value.
   print(head(as.data.frame(res)[order(res$padj), c("baseMean", "log2FoldChange", "lfcSE", "padj")], 10))
