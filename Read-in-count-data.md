@@ -17,7 +17,7 @@ Before any calculations, you need two things: a **sample sheet** that records wh
 
 ## Steps
 
-1. **Quantify your reads** with STAR + featureCounts, kallisto, or Salmon. Use one route for all samples in an analysis.
+1. **Quantify your reads** with STAR + featureCounts, kallisto, or Salmon. Read quantification approach and the reference you use should be the same for all the samples in a given analysis.
 2. **Generate the sample sheet template.** The script lists the samples it finds in your input directory.
 3. **Fill in the template** and save it as `raw_data/sample_sheet.txt`.
 4. **Run the import script**. It checks your data against the sheet.
