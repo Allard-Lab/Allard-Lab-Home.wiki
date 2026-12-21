@@ -53,15 +53,18 @@
 ### Spatial Transcriptomics
 
 ## Data Analysis
-### Differential Expression Analysis
-* [[Intro to DE Analysis]]
-* [[Intro to Transcript Quantification]]
+### Mapping Reads
+* [[Intro to Transcript Mapping]]
+* [[Reference Quality]]
 * [[Map Reads to Genome Reference]]
     * [[Map Reads to Genome (basic scripts)]]
     * [[STAR Txm Reference]]
     * [[Automated mapping comparison]]
 * [[Quantify Transcripts (Txm Reference)]]
     * [[kallisto vs. salmon]]
+
+### Differential Expression Analysis
+* [[Intro to DE Analysis]]
 * [[Make the Transcript-to-Gene (t2g) File]]
 * [[Differential Expression Workflow]]
     * [[Read in Count Data]]
