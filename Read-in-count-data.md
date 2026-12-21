@@ -4,7 +4,7 @@ Before any calculations, you need two things: a **sample sheet** that records wh
 
 ## Contents
 
-1. [The order of steps](#the-order-of-steps)
+1. [Steps](#steps)
 2. [Before you start: set up your project](#before-you-start-set-up-your-project)
 3. [Step 1: Generate the sample sheet template](#step-1-generate-the-sample-sheet-template)
 4. [Step 2: Fill in the template](#step-2-fill-in-the-template)
@@ -15,7 +15,7 @@ Before any calculations, you need two things: a **sample sheet** that records wh
 7. [If the script stops](#if-the-script-stops)
 8. [What you have now](#what-you-have-now)
 
-## The order of steps
+## Steps
 
 1. **Quantify your reads** with STAR + featureCounts, kallisto, or Salmon. Use one route for all samples in an analysis.
 2. **Generate the sample sheet template.** The script lists the samples it finds on disk.
