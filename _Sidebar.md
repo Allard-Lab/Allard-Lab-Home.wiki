@@ -55,7 +55,7 @@
 ## Data Analysis
 ### Mapping Reads
 * [[Intro to Transcript Mapping]]
-* [[Reference Quality]]
+    * [[Reference Quality]]
 * [[Map Reads to Genome Reference]]
     * [[Map Reads to Genome (basic scripts)]]
     * [[STAR Txm Reference]]
