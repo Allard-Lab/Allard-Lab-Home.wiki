@@ -39,12 +39,16 @@ From then on, open the analysis by double-clicking the `.Rproj` file, or by usin
 
 ### What the folders look like
 
-Your project folder is separate from your quantification output. The scripts read the quantification output from `base_dir`, which can be anywhere (including the shared drive). They write everything else into the project folder.
+Once you quantify your reads on O2, you should move the count files (quantification output) to permanent storage on research.files. Your R scripts can access them there as long as research.files is mounted, and once you are done with the steps on this page you will not need to load them again, unless you add samples, change which samples are included, or reorder the sample sheet (in which case you re-run the import). 
 
-**Quantification output** (read by the scripts, never changed):
+Your **project folder** is separate from your quantification output - it should be on your local machine because automatic saving with RStudio is not reliable with research.files unmounting if you happen to lose connection. 
+
+The scripts read the quantification output from `quant_dir`, which can be anywhere (including research.files). They write everything else into the project folder.
+
+**Quantification output** (read by the scripts, never edited or changed by scripts):
 
 ```
-DESeq_Sept2026/                          <- base_dir
+research.files/.../DEproject_date/       <- quant_dir
 ├── kallisto/
 │   ├── Ec1MS1_R1_001_kallisto/
 │   ├── Ec1MS2_R1_001_kallisto/
@@ -62,20 +66,20 @@ slug_starvation_DE/                      <- the RStudio project folder
 ├── slug_starvation_DE.Rproj             <- double-click to open the project
 │
 ├── sample_sheet_helpers.R               <- shared functions; loaded by the other scripts
-├── 00_sample_sheet_generator.R          <- Step 1: you run this
-├── 01_transcriptome_import.R            <- Step 3: kallisto or Salmon route
-├── 01_STAR_import.R                     <- Step 3: STAR route
-├── 02_manual_calculations.R             <- next page (use your real filename)
+├── 00_sample_sheet_generator.R          <- Run this to generate a template sample sheet
+├── 01_transcriptome_import.R            <- Use this if you quantified with kallisto or Salmon (txm ref)
+├── 01_STAR_import.R                     <- Use this if you quantified with STAR (genome ref)
+├── ....                                 <- more workflow scripts...
 │
 ├── raw_data/
 │   ├── sample_sheet_TEMPLATE_updated.txt   <- made by the generator (Step 1)
-│   ├── sample_sheet.txt                    <- you save this after filling it in (Step 2)
+│   ├── sample_sheet.txt                    <- you save this after filling in the template
 │   ├── txi_kallisto.rds                    <- made by the transcriptome import (or txi_salmon.rds)
-│   ├── kallisto_rawcounts.csv              <- made by the transcriptome import (inspection only)
+│   ├── kallisto_rawcounts.csv              <- made by the transcriptome import (or salmon_rawcounts.csv; for inspection only)
 │   ├── star_rawcounts.csv                  <- made by the STAR import
 │   └── star_gene_lengths.csv               <- made by the STAR import (featureCounts only)
 │
-└── manual_calcs/                        <- made by the calculation script
+└── manual_calcs/                        <- made by next page
     ├── tpm.csv
     ├── normalized_counts.csv
     ├── size_factors.csv
@@ -83,7 +87,8 @@ slug_starvation_DE/                      <- the RStudio project folder
     └── *.png
 ```
 
-You will only have the files for your own route. For example, a kallisto project has no `star_*` files. You never need to create `raw_data/` or `manual_calcs/` yourself, because the scripts make them if they're missing.
+You never need to create directories (e.g. `raw_data/`) yourself. The scripts will make them if they are missing.
+
 
 ### Which scripts do you run?
 
@@ -113,7 +118,7 @@ Edit the settings at the top:
 
 ```r
 quant_source <- "kallisto"             # "kallisto", "salmon", or "star"
-base_dir     <- "path_to_raw_counts"   # folder containing kallisto/, salmon/, or the STAR folder
+quant_dir    <- "path_to_raw_counts"   # folder containing kallisto/, salmon/, or the STAR folder
 out_path     <- "raw_data/sample_sheet_TEMPLATE_updated.txt"
 overwrite    <- FALSE
 ```
@@ -122,14 +127,14 @@ overwrite    <- FALSE
 
 | `quant_source` | Where it looks | Where the sample name comes from |
 | --- | --- | --- |
-| `"kallisto"` | `base_dir/kallisto/` | Folders ending in `_kallisto` |
-| `"salmon"` | `base_dir/salmon/` | Folders ending in `_salmon` |
+| `"kallisto"` | `quant_dir/kallisto/` | Folders ending in `_kallisto` |
+| `"salmon"` | `quant_dir/salmon/` | Folders ending in `_salmon` |
 | `"star"` with `star_input = "featurecounts"` | The `star_dir` folder, in the file named by `fc_file` | The column headers of the featureCounts table |
 | `"star"` with `star_input = "readspergene"` | The `star_dir` folder, in every `*ReadsPerGene.out.tab` | The file names (or the parent folder names) |
 
 For STAR, also set `star_dir`, `star_input`, and `fc_file` in the block just below the main settings. The script ignores them for kallisto and Salmon.
 
-- **`base_dir`** is the folder that contains your quantification output.
+- **`quant_dir`** is the folder that contains your quantification output.
 - **`overwrite`** should stay `FALSE`. The script stops if the template already exists, so a re-run can't wipe out annotations you've entered.
 
 **Sample names are cleaned.** Tool-specific suffixes are stripped so the same sample gets the same name from every tool:
@@ -263,7 +268,7 @@ head(read.table("path_to_tx2gene.tsv", sep = "\t"))
 
 ```r
 quant_source      <- "kallisto"             # or "salmon"
-base_dir          <- "path_to_raw_counts"   # folder that contains kallisto/ or salmon/
+quant_dir         <- "path_to_raw_counts"   # folder that contains kallisto/ or salmon/
 tx2gene_path      <- "path_to_tx2gene.tsv"
 sample_sheet_path <- "raw_data/sample_sheet.txt"
 out_dir           <- "raw_data"
@@ -292,7 +297,7 @@ If you use Salmon, set `txi_path` on the calculation page to `raw_data/txi_salmo
 
 | Geneid | Chr | Start | End | Strand | Length | Ec1MS1 | Ec7DS1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GENE001 | scaf1;scaf1 | 1200;3400 | 2100;4000 | +;+ | 1500 | 987 | 721 |
+| GENE001 | scaf1;scaf1 | 1200;3400 | 2100;4000 | +;+ | 1502 | 987 | 721 |
 | GENE002 | scaf1 | 9000 | 9800 | - | 801 | 52 | 64 |
 
 In the real file, the sample columns are named after your BAM files (for example `star_v2/Ec1MS1_R1_001_Aligned.sortedByCoord.out.bam`), and the script cleans them to `Ec1MS1`. `Length` is the total length of the gene's exons.
@@ -305,7 +310,7 @@ N_multimapping   2210033   2210033   2210033
 N_noFeature      1544210   9122011   1203320
 N_ambiguous      50321     10230     30112
 GENE001          987       12        975
-GENE002          52        49        3
+GENE002          52        3         49
 ```
 
 | Column | Counts reads that... | Use for |
@@ -341,7 +346,7 @@ head(read.table("path_to_a_ReadsPerGene.out.tab", sep = "\t"), 8)
 #### Settings
 
 ```r
-base_dir          <- "path_to_raw_counts"
+quant_dir         <- "path_to_raw_counts"
 out_dir           <- "raw_data"
 star_dir          <- "star_v2"
 sample_sheet_path <- "raw_data/sample_sheet.txt"
@@ -386,7 +391,7 @@ Check the console output before moving on:
 | `Sample sheet not found` | There's no `raw_data/sample_sheet.txt`. | Finish Steps 1 and 2. Check you saved it under that exact name. |
 | `could not find function "read_sample_sheet"` (or `clean_sample_names`) / `cannot open file 'sample_sheet_helpers.R'` | The helpers file didn't load, usually because R isn't in your project folder. | Run `getwd()`. Open the project (the `.Rproj` file) and check that `sample_sheet_helpers.R` is in that folder. |
 | `quant_source must be ...` | The setting is misspelled. | Use `"kallisto"`, `"salmon"`, or `"star"` in the generator. Use `"kallisto"` or `"salmon"` in the transcriptome import. |
-| `Folder not found` / `No samples found` / `base_dir not found` | `base_dir` or the folder layout doesn't match what the script expects. | Check `base_dir`, and that sample folders end in `_kallisto` or `_salmon`. |
+| `Folder not found` / `No samples found` / `quant_dir not found` | `quant_dir` or the folder layout doesn't match what the script expects. | Check `quant_dir`, and that sample folders end in `_kallisto` or `_salmon`. |
 | `Template already exists` | The generator won't overwrite an existing template. | Move or rename the old template. |
 | `Sample sheet mismatch: In ... but not in the sample sheet` | A sample on disk has no row. | Add a row. Use `include = FALSE` to leave it out deliberately. |
 | `Sample sheet mismatch: In the sample sheet ... but not found` | A row marked `include = TRUE` has no data. | Check for a misspelled name or an unfinished run, or set `include = FALSE`. |
