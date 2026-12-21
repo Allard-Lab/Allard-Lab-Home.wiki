@@ -18,7 +18,7 @@ This page starts from the outputs of [[Read in count data]]: `raw_data/txi_kalli
 
 ### What is tximport?
 
-kallisto and Salmon measure **transcripts**, but we compare **genes**. **tximport** is an R package (from Bioconductor) that bridges the two. It reads each sample's quantification file and, using the `tx2gene` table, adds up the transcripts that belong to each gene. The import script ran it for you and saved the result as `txi_kallisto.rds` (or `txi_salmon.rds`).
+kallisto and Salmon measure **transcripts**, but we often want to compare **genes** (unless your are interested in differences between isoforms). **tximport** is an R package (from Bioconductor) that bridges the two. It reads each sample's quantification file and, using a `tx2gene` table, adds up the transcripts that belong to each gene. The import script ran it for you and saved the result as `txi_kallisto.rds` (or `txi_salmon.rds`).
 
 The result, `txi`, is a list of matrices with one row per gene and one column per sample:
 
