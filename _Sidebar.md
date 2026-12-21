@@ -56,14 +56,15 @@
 ### Differential Expression Analysis
 * [[Intro to DE Analysis]]
 * [[Intro to Transcript Quantification]]
-    * [[kallisto vs. salmon]]
 * [[Map Reads to Genome Reference]]
     * [[Map Reads to Genome (basic scripts)]]
     * [[STAR Txm Reference]]
     * [[Automated mapping comparison]]
 * [[Quantify Transcripts (Txm Reference)]]
+    * [[kallisto vs. salmon]]
+* [[Make the Transcript-to-Gene (t2g) File]]
 * [[Differential Expression Workflow]]
-    * [[Read in count data]]
+    * [[Read in Count Data]]
     * [[Calculate TPM and Fold-Change]]
     * [[DESeq Analysis in R]]
 
