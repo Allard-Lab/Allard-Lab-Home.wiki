@@ -95,12 +95,12 @@ You never need to create directories (e.g. `raw_data/`) yourself. The scripts wi
 | Script | What it does |
 | --- | --- |
 | `00_sample_sheet_generator.R` | Makes the sample sheet template |
-| *(you)* | Fill in the template and save it as `raw_data/sample_sheet.txt` |
+| `raw_data/sample_sheet_TEMPLATE.txt` | Open in excel, fill, save as `raw_data/sample_sheet.txt` |
 | `01_transcriptome_import.R` | Imports kallisto or Salmon output |
 | `01_STAR_import.R` | Imports STAR + featureCounts output |
 | *(next page)* | The calculation script |
 
-Run **one** of the two import scripts, depending on your route.
+Run **one** of the two import scripts, depending on your quantification approach.
 
 `sample_sheet_helpers.R` is not run on its own, and you never need to open or run it. It only defines functions, and every other script loads it automatically with `source("sample_sheet_helpers.R")` on its first lines. It holds the sample-name cleaning rule and the sheet checks, so all scripts treat names the same way. Keep it in the project folder and don't edit it per project.
 
@@ -162,18 +162,21 @@ Open the template and fill in one row per sample. Save the finished version as *
 
 | SampleName | DisplayName | include | detailed | tissue | timepoint |
 | --- | --- | --- | --- | --- | --- |
-| Ec1MS1 | slug_1M_rep1 | TRUE | whole slug, 1 month starved | slug | 1_month |
-| Ec1MS2 | slug_1M_rep2 | TRUE | whole slug, 1 month starved | slug | 1_month |
-| Ec7DS1 | slug_7D_rep1 | TRUE | whole slug, 7 days starved | slug | 7_days |
-| Ec7DS2 | slug_7D_rep2 | TRUE | whole slug, 7 days starved | slug | 7_days |
-| Ec7DS3 | slug_7D_rep3_lowRNA | FALSE | excluded: low RNA yield | slug | 7_days |
+| EcWF1  | slug_1 | TRUE | whole slug, well-fed on Bryopsis | slug | 0 |
+| Ec7DS1 | slug_7DS1 | TRUE | whole slug, 7 days starved | slug | 7 |
+| Ec7DS2 | slug_7DS2 | TRUE | whole slug, 7 days starved | slug | 7 |
+| Ec7DS3 | slug_7DS3 | TRUE | whole slug, 7 days starved | slug | 7 |
+| Ec1MS1 | slug_1MS1 | TRUE | whole slug, 1 month starved | slug | 30 |
+| Ec1MS2 | slug_1MS2 | TRUE | whole slug, 1 month starved | slug | 30 |
+| Ec1MS3 | slug_1MS3_lowRNA | FALSE | excluded: low RNA yield | slug | 30 |
 
 | Column | What to enter |
 | --- | --- |
 | `SampleName` | **Don't edit.** It matches your sample to its files on disk. |
 | `DisplayName` | The label that appears in plots, tables, and saved results. It starts out the same as `SampleName`. Edit it freely, or leave it blank to keep the original. Names must be unique. |
 | `include` | `TRUE` or `FALSE`. Set `FALSE` to exclude a sample (failed QC, unfinished run). Keep the row: the exclusion stays on record. |
-| `detailed`, `tissue`, `timepoint` | Your annotations. The comparison on the calculation page uses one of these columns (`tissue` by default). |
+| `detailed` | Detailed annotations of the sample |
+| `tissue`, `timepoint`, etc... | Group definitions that you might want to use for analysis. The comparison on the calculation page uses one of these columns (`tissue` by default). |
 
 **Rules for filling it in**
 
