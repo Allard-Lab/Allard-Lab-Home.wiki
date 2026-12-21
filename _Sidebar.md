@@ -53,7 +53,7 @@
 ### Spatial Transcriptomics
 
 ## Data Analysis
-### Mapping Reads
+### Read Alignment
 * [[Intro to Read Alignment]]
     * [[Effect of Reference Quality]]
 * [[Align Reads to Genome Reference]]
