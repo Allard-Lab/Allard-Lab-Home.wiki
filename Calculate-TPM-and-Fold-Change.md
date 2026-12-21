@@ -223,7 +223,7 @@ ggplot(toy2_df, aes(gene, value, fill = gene)) +
 
 #### Real data example
 
-Now the same effect in real samples. Each panel takes the first sample of one group (here `plastid_cell` and `slug`), sorts its genes into four groups by length, and plots TPM/CPM for each group. The dashed line is a ratio of 1, where TPM equals CPM. Short genes sit above it, because TPM boosts them, and long genes sit below it, because TPM shrinks them. The boxes step downward from left to right in both panels. Both panels share one y-axis, so you can see that the size of the correction differs between samples.
+Now the same effect in real samples. Each panel takes the first sample of one group (`plastid_cell` on the left, `slug` on the right), sorts its genes into four groups by length, and plots TPM/CPM for each group. The dashed line is a ratio of 1, where TPM equals CPM. Short genes sit above it, because TPM boosts them, and long genes sit below it, because TPM shrinks them. The boxes step downward from left to right in both panels. Both panels share one y-axis, so you can see that the size of the correction differs between samples.
 
 ```r
 groups <- c("plastid_cell", "slug")
@@ -250,29 +250,33 @@ ggplot(len_df, aes(bin, change)) +
 
 #### Genes change rank relative to one another based on their length
 
-CPM ranks genes by how many reads they received, and TPM ranks them after correcting for length. If the length correction matters, the order of the most abundant genes should change. This plot takes the top 15 genes by either measure in one sample and connects each gene's CPM rank to its TPM rank. Color shows gene length. Lines that fall are long genes, and lines that climb are short genes. Rank 1 is the most abundant gene. The code below makes the plot for one sample, and the script repeats it for every tissue.
+CPM ranks genes by how many reads they received, and TPM ranks them after correcting for length. If the length correction matters, the order of the most abundant genes should change. Each panel takes the top 15 genes by either measure in one sample and connects each gene's CPM rank to its TPM rank. Color shows gene length. Lines that fall are long genes, and lines that climb are short genes. Rank 1 is the most abundant gene.
 
 ```r
-k     <- which(meta[[group_col]] == "slug")[1]   # change "slug" to look at another tissue
+groups <- c("plastid_cell", "slug")
+k     <- match(groups, meta[[group_col]])    # first sample of each group
 top_n <- 15
 
-r_cpm <- rank(-cpm[, k],        ties.method = "first")
-r_tpm <- rank(-tpm_manual[, k], ties.method = "first")
-sel   <- names(which(r_cpm <= top_n | r_tpm <= top_n))
-
-rank_df <- rbind(data.frame(gene = sel, measure = "CPM", rank = unname(r_cpm[sel])),
-                 data.frame(gene = sel, measure = "TPM", rank = unname(r_tpm[sel])))
-rank_df$length_kb <- gene_len[sel, k][rank_df$gene] / 1000
+rank_df <- do.call(rbind, lapply(k, function(i) {
+  r_cpm <- rank(-cpm[, i],        ties.method = "first")
+  r_tpm <- rank(-tpm_manual[, i], ties.method = "first")
+  sel   <- names(which(r_cpm <= top_n | r_tpm <= top_n))
+  data.frame(panel     = paste0(meta[[group_col]][i], " (", colnames(counts)[i], ")"),
+             gene      = rep(sel, 2),
+             measure   = rep(c("CPM", "TPM"), each = length(sel)),
+             rank      = c(unname(r_cpm[sel]), unname(r_tpm[sel])),
+             length_kb = rep(unname(gene_len[sel, i]), 2) / 1000)
+}))
 
 ggplot(rank_df, aes(measure, rank, group = gene, colour = length_kb)) +
   geom_line() +
   geom_point() +
   scale_y_reverse() +
-  scale_colour_gradient(trans = "log10")
+  scale_colour_gradient(trans = "log10") +
+  facet_wrap(~ panel)
 ```
 
-![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_rank_cpm_vs_tpm_slug.png)
-![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_rank_cpm_vs_tpm_plastid_cell.png)
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_rank_cpm_vs_tpm.png)
 
 #### The exact relationship between TPM and CPM
 
