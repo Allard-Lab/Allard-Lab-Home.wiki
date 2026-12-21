@@ -20,7 +20,7 @@ Before any calculations, you need two things: a **sample sheet** that records wh
 1. **Quantify your reads** with STAR + featureCounts, kallisto, or Salmon. Use one route for all samples in an analysis.
 2. **Generate the sample sheet template.** The script lists the samples it finds in your input directory.
 3. **Fill in the template** and save it as `raw_data/sample_sheet.txt`.
-4. **Run the import script** for your route. It checks your data against the sheet.
+4. **Run the import script**. It checks your data against the sheet.
 
 The sheet comes before import because the import scripts use it to decide which samples to load and in what order.
 
