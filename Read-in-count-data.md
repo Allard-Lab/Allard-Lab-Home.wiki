@@ -39,11 +39,11 @@ From then on, open the analysis by double-clicking the `.Rproj` file, or by usin
 
 ### What the folders look like
 
-Once you quantify your reads on O2, you should move the count files (quantification output) to permanent storage on research.files. Your R scripts can access them there as long as research.files is mounted, and once you are done with the steps on this page you will not need to load them again, unless you add samples, change which samples are included, or reorder the sample sheet (in which case you re-run the import). 
+Once you quantify your reads on O2, you should move the count files (quantification output) to permanent storage on `research.files`. Your R scripts can access them there as long as `research.files` is mounted, and once you are done with the steps on this page you will not need to load them again, unless you add samples, change which samples are included, or reorder the sample sheet (in which case you re-run the import). 
 
-Your **project folder** is separate from your quantification output - it should be on your local machine because automatic saving with RStudio is not reliable with research.files unmounting if you happen to lose connection. 
+Your **project folder** is separate from your quantification output - it should be on your local machine because automatic saving with RStudio is not reliable with `research.files` unmounting if you happen to lose connection. 
 
-The scripts read the quantification output from `quant_dir`, which can be anywhere (including research.files). They write everything else into the project folder.
+The scripts read the quantification output from `quant_dir`, which can be anywhere (including `research.files`). They write everything else into the project folder.
 
 **Quantification output** (read by the scripts, never edited or changed by scripts):
 
@@ -407,4 +407,4 @@ Check the console output before moving on:
 - **A curated sample sheet** (`raw_data/sample_sheet.txt`) that records every sample, every exclusion, and a display name for each.
 - **A count object whose columns are in the same order as the sheet**: `txi_kallisto.rds` or `txi_salmon.rds`, or `star_rawcounts.csv` (+ `star_gene_lengths.csv`).
 
-Next: [How do we compare gene expression levels?](link)
+Next: [[Calculate TPM and Fold Change]]
