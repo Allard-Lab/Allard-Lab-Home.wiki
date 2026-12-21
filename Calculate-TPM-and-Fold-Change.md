@@ -9,6 +9,30 @@ Two things about the calculations:
 
 This page starts from the outputs of [[Read in count data]]: `raw_data/txi_kallisto.rds` and `raw_data/sample_sheet.txt`. The code below loads them and checks that the columns of the count matrix are in the same order as the included samples in the sheet. Everything that follows relies on that.
 
+```r
+library(DESeq2)
+library(ggplot2)
+source("00a_sample_sheet_helpers.R")
+
+txi   <- readRDS("raw_data/txi_kallisto.rds")
+sheet <- read_sample_sheet("raw_data/sample_sheet.txt")
+
+## Columns of the count matrix must match the included samples, in the same order
+stopifnot(identical(colnames(txi$counts), sheet$included$SampleName))
+
+meta <- sheet$included
+for (m in c("counts", "abundance", "length")) colnames(txi[[m]]) <- meta$DisplayName
+
+counts   <- txi$counts
+gene_len <- txi$length
+
+group_col        <- "tissue"
+group_a          <- "CHANGE_ME_reference"
+group_b          <- "CHANGE_ME_comparison"
+gene_of_interest <- NULL
+out_dir          <- "manual_calcs"
+```
+
 `counts` is a genes × samples matrix of estimated counts. `gene_len` is a genes × samples matrix of gene lengths. The lengths differ between samples because tximport averages transcript effective lengths using each sample's own abundances.
 
 Set `group_col`, `group_a`, and `group_b` to a column and two values from your sample sheet. They are used in the fold-change section, and `group_a` is the reference. Set `gene_of_interest` to a gene you expect to be highly expressed (for example, a fluorescent protein), or leave it `NULL`.
@@ -18,16 +42,6 @@ Set `group_col`, `group_a`, and `group_b` to a column and two values from your s
 **Depth.** A library sequenced twice as deeply produces about twice as many counts for the same gene, even if nothing biological changed. Compare the library sizes across your samples. If they differ, raw counts can't be compared directly.
 
 **Composition.** Reads in a library are shared among all genes. If a few genes take up a large share, every other gene gets a smaller share, even if its RNA amount hasn't changed. As a rough check, calculate what share of each library the 10 most abundant genes take. A sample where that share is much higher than the others is a warning sign.
-
-In this example we have an extremely varied dataset: samples from a starvation time series in the sea slug *Elysia clarki*, from it's food algae *Bryopsis sp.* and FACS samples of the chloroplasts from the algae and plastid cells + kleptoplasts from the slug. They were all extracted with the same RNA extraction kit and library prepped using rRNA depletion.
-
-![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_library_size.png)
-
-You can see that the library depth of these samples varies dramatically. 
-
-And the share that the top 10 genes have in each sample also varies. The plastid cell and plastid samples are expected to be much lower complexity libraries than the whole-slug and whole-algae samples and this is apparent here. However, the FACS chloroplasts from algae are quite different from the FACS kleptoplasts from the slug: 
-
-![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_top10_share.png)
 
 ```r
 ## Raw counts depend on how deeply each library was sequenced.
@@ -42,6 +56,16 @@ top10_share <- apply(counts, 2, function(x) sum(sort(x, decreasing = TRUE)[1:10]
 cat("\nShare of library taken by the 10 most abundant genes:\n")
 print(round(top10_share, 3))
 ```
+
+In this example we have an extremely varied dataset: samples from a starvation time series in the sea slug *Elysia clarki*, from it's food algae *Bryopsis sp.* and FACS samples of the chloroplasts from the algae and plastid cells + kleptoplasts from the slug. They were all extracted with the same RNA extraction kit and library prepped using rRNA depletion.
+
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_library_size.png)
+
+You can see that the library depth of these samples varies dramatically. 
+
+And the share that the top 10 genes have in each sample also varies. The plastid cell and plastid samples are expected to be much lower complexity libraries than the whole-slug and whole-algae samples and this is apparent here. However, the FACS chloroplasts from algae are quite different from the FACS kleptoplasts from the slug: 
+
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_top10_share.png)
 
 ## 2. CPM: correct for library size
 
@@ -91,7 +115,88 @@ if (max(rel_diff) > 1e-3) {
 
 ### How TPM relates to CPM
 
-TPM is CPM divided by gene length, then rescaled. Within one sample, plotting log₂(TPM/CPM) against log₁₀(length) should give a straight line.
+TPM is CPM divided by gene length, then rescaled.
+
+**What "rescaled" means.** Dividing by length shrinks every value (a 2,000 bp gene's CPM becomes CPM/2,000), so the sample no longer sums to one million. Rescaling multiplies every gene in that sample by the same constant, so the total is one million again. Because the constant is the same for every gene in a sample, it doesn't change how genes compare to each other within the sample. It only keeps the units comparable between samples. In the TPM code above, this is the `/ colSums(rate) * 1e6` step. Dividing counts by length gives the same TPM as dividing CPM by length, because the library-size factor is part of the constant.
+
+#### Toy example
+
+Take two genes with the **same number of RNA molecules** (100 each), where one is 1 kb and the other is 4 kb. A longer gene gives proportionally more fragments, so here the 4 kb gene yields four times as many. Raw counts and CPM make the long gene look four times more abundant. TPM corrects for length and shows the genes as equal. Expected values: raw counts 100 vs. 400, CPM 200,000 vs. 800,000, TPM 500,000 for each.
+
+```r
+toy2_len <- c(short = 1000, long = 4000)
+toy2_mol <- c(short = 100,  long = 100)
+
+toy2_count <- toy2_mol * toy2_len / 1000            # 1 fragment per molecule per kb
+toy2_cpm   <- toy2_count / sum(toy2_count) * 1e6
+toy2_rate  <- toy2_count / toy2_len
+toy2_tpm   <- toy2_rate / sum(toy2_rate) * 1e6
+
+toy2_df <- data.frame(
+  gene    = factor(rep(names(toy2_len), 3), levels = names(toy2_len)),
+  measure = factor(rep(c("Raw count", "CPM", "TPM"), each = 2),
+                   levels = c("Raw count", "CPM", "TPM")),
+  value   = c(toy2_count, toy2_cpm, toy2_tpm))
+
+ggplot(toy2_df, aes(gene, value, fill = gene)) +
+  geom_col() +
+  facet_wrap(~ measure, scales = "free_y")
+```
+
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_tpm_length_toy.png)
+
+#### Real data example
+
+Now the same effect in a real sample. This takes one slug sample, sorts its genes into four groups by length, and plots TPM/CPM for each group. The dashed line is a ratio of 1, where TPM equals CPM. Short genes sit above it, because TPM boosts them, and long genes sit below it, because TPM shrinks them. The boxes step downward from left to right.
+
+The ratio depends only on gene length, so each box is a slice of the straight-line plot at the end of this section. We use one sample per plot because the size of the correction differs between samples.
+
+```r
+k    <- which(meta[[group_col]] == "slug")[1]   # first slug sample; change to look at another
+keep <- counts[, k] > 0
+
+len_df <- data.frame(length = gene_len[keep, k],
+                     change = tpm_manual[keep, k] / cpm[keep, k])
+len_df$bin <- cut(len_df$length,
+                  breaks = quantile(len_df$length, 0:4 / 4),
+                  include.lowest = TRUE,
+                  labels = c("Shortest 25%", "Short-mid", "Long-mid", "Longest 25%"))
+
+ggplot(len_df, aes(bin, change)) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_boxplot(outlier.shape = NA) +
+  scale_y_continuous(trans = "log2")
+```
+
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_tpm_cpm_by_length_bin_slug.png)
+
+#### Genes change rank relative to one another based on their length
+
+CPM ranks genes by how many reads they received, and TPM ranks them after correcting for length. If the length correction matters, the order of the most abundant genes should change. This plot takes the top 15 genes by either measure in one sample and connects each gene's CPM rank to its TPM rank. Color shows gene length. Lines that fall are long genes, and lines that climb are short genes. Rank 1 is the most abundant gene.
+
+```r
+k     <- 1    # which sample to show (column number)
+top_n <- 15
+
+r_cpm <- rank(-cpm[, k],        ties.method = "first")
+r_tpm <- rank(-tpm_manual[, k], ties.method = "first")
+sel   <- names(which(r_cpm <= top_n | r_tpm <= top_n))
+
+rank_df <- rbind(data.frame(gene = sel, measure = "CPM", rank = r_cpm[sel]),
+                 data.frame(gene = sel, measure = "TPM", rank = r_tpm[sel]))
+rank_df$length_kb <- gene_len[sel, k][rank_df$gene] / 1000
+
+ggplot(rank_df, aes(measure, rank, group = gene, colour = length_kb)) +
+  geom_line() +
+  geom_point() +
+  scale_y_reverse() +
+  scale_colour_gradient(trans = "log10")
+```
+
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_rank_cpm_vs_tpm.png)
+
+
+Within one sample, plotting log₂(TPM/CPM) against log₁₀(length) should give a straight line.
 
 ```r
 ## Why TPM and CPM differ: TPM is CPM divided by gene length (then rescaled).
@@ -102,6 +207,14 @@ plot(log10(gene_len[keep, s1]), log2(tpm_manual[keep, s1] / cpm[keep, s1]),
      pch = 16, cex = 0.3, xlab = "log10(gene length)", ylab = "log2(TPM / CPM)",
      main = paste("TPM = CPM / length:", colnames(counts)[s1]))
 ```
+
+![](https://github.com/Allard-Lab/Allard-Lab-Home/blob/main/images/DE_tpm_vs_cpm_length.png)
+
+Each point is one gene in one sample. The x-axis is the gene's length (log₁₀ scale). The y-axis is how much TPM changed that gene's value compared with CPM (log₂ scale):
+
+* y = 0: TPM and CPM are the same for this gene.
+* y > 0: TPM is higher than CPM. This happens for short genes, because the length correction boosts them.
+* y < 0: TPM is lower than CPM. This happens for long genes, because the length correction shrinks them.
 
 ### What is TPM good for?
 
